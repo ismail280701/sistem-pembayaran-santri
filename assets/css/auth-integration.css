@@ -1,0 +1,10 @@
+.auth-status{display:none;margin-top:14px;padding:11px 13px;border-radius:10px;font-size:11px;line-height:1.6;border:1px solid #dce5eb;background:#f4f7fa;color:#425466}
+.auth-status.is-visible{display:block}
+.auth-status[data-type="error"]{background:#fff0f0;border-color:#f2d0d0;color:#a63c45}
+.auth-status[data-type="success"]{background:#e8f4f0;border-color:#cce5dc;color:#176553}
+.auth-demo-hidden{display:none!important}
+.auth-spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:authSpin .7s linear infinite}
+@keyframes authSpin{to{transform:rotate(360deg)}}
+.auth-data-notice{margin:0 0 18px;padding:12px 14px;border-radius:11px;background:#fff8e9;border:1px solid #f0dfb7;color:#76591f;font-size:11px;line-height:1.65}
+.auth-data-notice strong{font-weight:800}
+#mainNav [hidden]{display:none!important}
