@@ -1,0 +1,258 @@
+
+.stf-state {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.stf-state b {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.stf-state small {
+  font-size: 11px;
+}
+
+.stf-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: stfSpin .8s linear infinite;
+}
+
+@keyframes stfSpin {
+  to { transform: rotate(360deg); }
+}
+
+.stf-error p {
+  max-width: 600px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.stf-toolbar {
+  align-items: center;
+  gap: 16px;
+}
+
+.stf-toolbar .search-input {
+  max-width: 310px;
+}
+
+.stf-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stf-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #edf3fb;
+  color: #4776a9;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stf-role.admin {
+  background: #fbf3e4;
+  color: #98702a;
+}
+
+.stf-role.petugas {
+  background: #e8f4f0;
+  color: #247a69;
+}
+
+.stf-role.pimpinan {
+  background: #edf3fb;
+  color: #4776a9;
+}
+
+.stf-self {
+  font-size: 10px;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.stf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.stf-empty b {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.stf-empty small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stf-foot {
+  padding: 13px 18px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.stf-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 22, 36, .58);
+  backdrop-filter: blur(4px);
+}
+
+.stf-dialog {
+  width: min(100%, 620px);
+  max-height: min(92vh, 850px);
+  overflow-y: auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.2);
+  animation: stfAppear .2s ease-out;
+}
+
+@keyframes stfAppear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.stf-head h2 {
+  margin: 6px 0;
+}
+
+.stf-head p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.stf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.stf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stf-field > span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stf-field input,
+.stf-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+}
+
+.stf-field input:focus,
+.stf-field select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(36,122,105,.1);
+}
+
+.stf-field small {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.stf-full {
+  grid-column: 1 / -1;
+}
+
+.stf-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.stf-form-message {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .stf-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .stf-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stf-toolbar .search-input {
+    max-width: none;
+  }
+
+  .stf-dialog {
+    padding: 19px;
+    border-radius: 16px;
+  }
+
+  .stf-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stf-full {
+    grid-column: auto;
+  }
+
+  .stf-actions {
+    flex-direction: column-reverse;
+  }
+
+  .stf-actions .btn {
+    width: 100%;
+  }
+}
