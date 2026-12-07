@@ -1,4 +1,3 @@
-
 .stf-state {
   min-height: 190px;
   display: flex;
@@ -29,7 +28,9 @@
 }
 
 @keyframes stfSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .stf-error p {
@@ -110,6 +111,65 @@
   line-height: 1.6;
 }
 
+/* Tombol aktif/nonaktif anggota */
+
+.stf-status-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    transform .2s ease,
+    opacity .2s ease;
+}
+
+.stf-status-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.stf-status-btn:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.stf-status-btn.deactivate {
+  color: #b54747;
+  background: #fff0f0;
+  border-color: #f5d0d0;
+}
+
+.stf-status-btn.deactivate:hover:not(:disabled) {
+  background: #ffe3e3;
+  border-color: #e9aaaa;
+}
+
+.stf-status-btn.activate {
+  color: #247a69;
+  background: #e8f4f0;
+  border-color: #c8e7dc;
+}
+
+.stf-status-btn.activate:hover:not(:disabled) {
+  background: #d9efe7;
+  border-color: #9ed5c1;
+}
+
+.stf-status-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Form tambah anggota */
+
 .stf-modal {
   position: fixed;
   inset: 0;
@@ -134,8 +194,15 @@
 }
 
 @keyframes stfAppear {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .stf-head {
@@ -254,5 +321,10 @@
 
   .stf-actions .btn {
     width: 100%;
+  }
+
+  .stf-status-btn {
+    min-width: 100px;
+    padding: 8px 9px;
   }
 }
