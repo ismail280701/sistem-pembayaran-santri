@@ -96,7 +96,7 @@
     const out=e.target.closest('[data-action="logout"]');
     if(out){e.preventDefault();e.stopImmediatePropagation();logout();return;}
     const action=e.target.closest("[data-action]");
-    if(action&&["addStudent","newTransaction","addStaff","addPaymentType","addExpense","approveTransfer","rejectTransfer","saveSettings"].includes(action.dataset.action)){
+   if(action&&["addStudent","newTransaction","addPaymentType","addExpense","approveTransfer","rejectTransfer","saveSettings"].includes(action.dataset.action)){
       e.preventDefault();e.stopImmediatePropagation();
       window.alert("Fitur ini belum aktif. Login sudah terhubung, tetapi modul data masih dalam tahap integrasi database.");
     }
