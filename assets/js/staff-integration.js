@@ -1,8 +1,8 @@
-
 (() => {
   "use strict";
 
   const cfg = window.SUPABASE_CONFIG;
+
   if (!window.supabase || !cfg) {
     console.error("Supabase SDK/config tidak ditemukan.");
     return;
@@ -12,8 +12,11 @@
   const $ = (s, r = document) => r.querySelector(s);
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 
   const roleNames = {
@@ -26,17 +29,21 @@
   let members = [];
   let searchTerm = "";
   let busy = false;
+  let statusBusyId = null;
 
   function toast(message, type = "success") {
     const region = $("#toastRegion");
+
     if (!region) {
       alert(message);
       return;
     }
+
     const el = document.createElement("div");
     el.className = "toast " + type;
     el.textContent = message;
     region.append(el);
+
     setTimeout(() => el.remove(), 3500);
   }
 
@@ -56,7 +63,10 @@
 
   function navActive() {
     const breadcrumb = $("#breadcrumbPage");
-    if (breadcrumb) breadcrumb.textContent = "Tim Pembayaran";
+
+    if (breadcrumb) {
+      breadcrumb.textContent = "Tim Pembayaran";
+    }
 
     document.querySelectorAll("#mainNav [data-page]").forEach(el => {
       el.classList.toggle("active", el.dataset.page === "staff");
@@ -74,6 +84,7 @@
           <h1>Tim Pembayaran</h1>
           <p>Kelola akun dan lihat anggota yang memiliki akses ke lembaga.</p>
         </div>
+
         <div class="heading-actions">
           ${isAdmin()
             ? '<button class="btn btn-primary" data-staff-add>＋ Tambah anggota</button>'
@@ -109,13 +120,62 @@
     `;
   }
 
+  function memberAction(m) {
+    if (!isAdmin()) {
+      return '<span class="muted tiny">Hanya Admin</span>';
+    }
+
+    if (m.user_id === ctx.userId) {
+      return '<span class="stf-self">Akun saya</span>';
+    }
+
+    if (!["petugas", "pimpinan"].includes(m.role)) {
+      return '<span class="muted tiny">Dilindungi</span>';
+    }
+
+    if (statusBusyId === m.id) {
+      return `
+        <button class="stf-status-btn" disabled>
+          Memproses...
+        </button>
+      `;
+    }
+
+    if (m.is_active) {
+      return `
+        <button
+          type="button"
+          class="stf-status-btn deactivate"
+          data-staff-status="${esc(m.id)}"
+          data-next-status="false"
+        >
+          Nonaktifkan
+        </button>
+      `;
+    }
+
+    return `
+      <button
+        type="button"
+        class="stf-status-btn activate"
+        data-staff-status="${esc(m.id)}"
+        data-next-status="true"
+      >
+        Aktifkan kembali
+      </button>
+    `;
+  }
+
   function render() {
     const page = $("#pageContent");
     if (!page) return;
 
     const filtered = members.filter(m => {
       const text = [
-        m.full_name, m.username, m.phone, roleNames[m.role]
+        m.full_name,
+        m.username,
+        m.phone,
+        roleNames[m.role]
       ].join(" ").toLowerCase();
 
       return text.includes(searchTerm.toLowerCase());
@@ -133,21 +193,23 @@
               </div>
             </div>
           </td>
+
           <td>${esc(m.username || "—")}</td>
+
           <td>
-            <span class="stf-role ${m.role}">
+            <span class="stf-role ${esc(m.role)}">
               ${esc(roleNames[m.role] || m.role)}
             </span>
           </td>
+
           <td>
             <span class="status ${m.is_active ? "success" : "danger"}">
               ${m.is_active ? "Aktif" : "Nonaktif"}
             </span>
           </td>
+
           <td>
-            ${m.user_id === ctx.userId
-              ? '<span class="stf-self">Akun saya</span>'
-              : '<span class="muted tiny">—</span>'}
+            ${memberAction(m)}
           </td>
         </tr>
       `).join("")
@@ -155,7 +217,7 @@
         <tr>
           <td colspan="5">
             <div class="stf-empty">
-              <b>${searchTerm ? "Anggota tidak ditemukan" : "Belum ada anggota lain"}</b>
+              <b>${searchTerm ? "Anggota tidak ditemukan" : "Belum ada anggota"}</b>
               <small>
                 ${searchTerm
                   ? "Coba kata kunci pencarian yang berbeda."
@@ -173,16 +235,19 @@
           <div class="stat-value">${members.length}</div>
           <div class="stat-foot">Termasuk akun Admin</div>
         </article>
+
         <article class="stat-card">
           <div class="stat-label">Anggota aktif</div>
           <div class="stat-value">${members.filter(m => m.is_active).length}</div>
           <div class="stat-foot">Akun dengan akses aktif</div>
         </article>
+
         <article class="stat-card">
           <div class="stat-label">Petugas</div>
           <div class="stat-value">${members.filter(m => m.role === "petugas").length}</div>
           <div class="stat-foot">Tim pencatatan pembayaran</div>
         </article>
+
         <article class="stat-card">
           <div class="stat-label">Pimpinan</div>
           <div class="stat-value">${members.filter(m => m.role === "pimpinan").length}</div>
@@ -194,8 +259,11 @@
         <div class="table-toolbar stf-toolbar">
           <div>
             <h3>Daftar anggota lembaga</h3>
-            <p class="muted tiny">${esc(ctx.institutionName)} · ${filtered.length} anggota ditampilkan</p>
+            <p class="muted tiny">
+              ${esc(ctx.institutionName)} · ${filtered.length} anggota ditampilkan
+            </p>
           </div>
+
           <input
             class="search-input"
             id="staffDbSearch"
@@ -213,16 +281,17 @@
                 <th>USERNAME</th>
                 <th>PERAN</th>
                 <th>STATUS</th>
-                <th>KETERANGAN</th>
+                <th>AKSI</th>
               </tr>
             </thead>
+
             <tbody>${rows}</tbody>
           </table>
         </div>
 
         <div class="stf-foot">
-          Email anggota tidak ditampilkan pada daftar ini.
-          Pengaturan status akun akan diaktifkan pada tahap berikutnya.
+          Admin dapat mengaktifkan atau menonaktifkan akun Petugas dan Pimpinan.
+          Setiap perubahan status dicatat dalam riwayat audit lembaga.
         </div>
       </section>
     `;
@@ -275,6 +344,7 @@
             <h2>Tambah anggota tim</h2>
             <p>Isi identitas dan informasi login anggota.</p>
           </div>
+
           <button type="button" class="icon-btn" data-staff-close>×</button>
         </div>
 
@@ -328,6 +398,7 @@
             <button type="button" class="btn btn-outline" data-staff-close>
               Batal
             </button>
+
             <button type="submit" class="btn btn-primary" id="staffCreateBtn">
               Buat akun anggota
             </button>
@@ -376,7 +447,9 @@
     button.disabled = true;
     button.textContent = "Membuat akun...";
 
-    if (message) message.textContent = "Sedang membuat akun dan menyimpan keanggotaan.";
+    if (message) {
+      message.textContent = "Sedang membuat akun dan menyimpan keanggotaan.";
+    }
 
     try {
       const { data, error } = await db.functions.invoke(
@@ -386,10 +459,12 @@
 
       if (error) {
         let detail = error.message || "Permintaan gagal.";
+
         try {
           const body = await error.context?.json?.();
           if (body?.error) detail = body.error;
         } catch (_) {}
+
         throw new Error(detail);
       }
 
@@ -404,15 +479,111 @@
 
     } catch (error) {
       console.error("Pembuatan anggota gagal:", error);
-      if (message) message.textContent = error.message || "Akun gagal dibuat.";
+
+      if (message) {
+        message.textContent = error.message || "Akun gagal dibuat.";
+      }
+
       toast(error.message || "Akun gagal dibuat.", "error");
 
     } finally {
       busy = false;
+
       if (button) {
         button.disabled = false;
         button.textContent = "Buat akun anggota";
       }
+    }
+  }
+
+  async function changeMemberStatus(membershipId, nextStatus) {
+    if (!isAdmin()) {
+      toast("Hanya Admin yang dapat mengubah status akun.", "error");
+      return;
+    }
+
+    if (statusBusyId) return;
+
+    const target = members.find(m => m.id === membershipId);
+
+    if (!target) {
+      toast("Data anggota tidak ditemukan. Muat ulang halaman.", "error");
+      return;
+    }
+
+    if (target.user_id === ctx.userId) {
+      toast("Admin tidak dapat menonaktifkan akunnya sendiri.", "error");
+      return;
+    }
+
+    if (!["petugas", "pimpinan"].includes(target.role)) {
+      toast("Akun Admin tidak dapat diubah melalui fitur ini.", "error");
+      return;
+    }
+
+    if (target.is_active === nextStatus) {
+      toast("Status akun sudah sesuai.", "info");
+      return;
+    }
+
+    const actionText = nextStatus ? "mengaktifkan kembali" : "menonaktifkan";
+    const confirmation = nextStatus
+      ? `Aktifkan kembali akun ${target.full_name}?\n\nAnggota tersebut akan dapat login kembali.`
+      : `Nonaktifkan akun ${target.full_name}?\n\nAnggota tersebut tidak akan dapat login menggunakan akun ini.`;
+
+    if (!window.confirm(confirmation)) return;
+
+    statusBusyId = membershipId;
+    render();
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        "admin-set-member-status",
+        {
+          body: {
+            membership_id: membershipId,
+            is_active: nextStatus
+          }
+        }
+      );
+
+      if (error) {
+        let detail = error.message || "Permintaan perubahan status gagal.";
+
+        try {
+          const body = await error.context?.json?.();
+          if (body?.error) detail = body.error;
+        } catch (_) {}
+
+        throw new Error(detail);
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Status akun gagal diperbarui.");
+      }
+
+      toast(
+        data.message || (
+          nextStatus
+            ? "Akun berhasil diaktifkan kembali."
+            : "Akun berhasil dinonaktifkan."
+        )
+      );
+
+      // Ambil ulang data dari database agar status yang tampil
+      // benar-benar sesuai dengan data yang tersimpan.
+      await load();
+
+    } catch (error) {
+      console.error("Perubahan status anggota gagal:", error);
+      toast(error.message || "Status akun gagal diperbarui.", "error");
+
+      // Pulihkan tampilan berdasarkan data terakhir yang dimiliki.
+      render();
+
+    } finally {
+      statusBusyId = null;
+      render();
     }
   }
 
@@ -464,6 +635,7 @@
     if (nav) {
       e.preventDefault();
       e.stopImmediatePropagation();
+
       navActive();
       searchTerm = "";
       load();
@@ -477,7 +649,23 @@
       return;
     }
 
-    if (e.target.closest("[data-staff-close]") || e.target.id === "staffModal") {
+    const statusButton = e.target.closest("[data-staff-status]");
+
+    if (statusButton) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const membershipId = statusButton.dataset.staffStatus;
+      const nextStatus = statusButton.dataset.nextStatus === "true";
+
+      changeMemberStatus(membershipId, nextStatus);
+      return;
+    }
+
+    if (
+      e.target.closest("[data-staff-close]") ||
+      e.target.id === "staffModal"
+    ) {
       e.preventDefault();
       closeForm();
       return;
@@ -494,7 +682,9 @@
     if (e.target.id === "staffDbSearch") {
       searchTerm = e.target.value;
       render();
+
       const input = $("#staffDbSearch");
+
       if (input) {
         input.focus();
         input.setSelectionRange(searchTerm.length, searchTerm.length);
@@ -529,6 +719,7 @@
 
   (async () => {
     const { data, error } = await db.auth.getSession();
+
     if (error) {
       console.error(error);
       return;
@@ -542,4 +733,5 @@
       }
     }
   })();
+
 })();
