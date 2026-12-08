@@ -268,26 +268,33 @@
 
       // Transaksi, alokasi, dan tagihan dimuat berdasarkan lembaga.
       // Penyaringan periode dilakukan saat laporan disiapkan.
-      reportData.transactions = await fetchAll(() =>
-        db.from("transactions")
-          .select("id,student_id,transaction_number,amount,payment_method,payment_date,status,created_by,void_reason,voided_at,voided_by")
-          .eq("institution_id", institutionId)
-          .order("payment_date", { ascending: false })
-      );
+      // Muat transaksi, tagihan, dan arus kas secara bersamaan.
+      const [transactions, bills, movements] = await Promise.all([
+        fetchAll(() =>
+          db.from("transactions")
+            .select("id,student_id,transaction_number,amount,payment_method,payment_date,status,created_by,void_reason,voided_at,voided_by")
+            .eq("institution_id", institutionId)
+            .order("payment_date", { ascending: false })
+        ),
 
-      reportData.bills = await fetchAll(() =>
-        db.from("bills")
-          .select("id,student_id,payment_type_id,bill_number,period_month,description,amount,due_date,status")
-          .eq("institution_id", institutionId)
-          .order("period_month", { ascending: false })
-      );
+        fetchAll(() =>
+          db.from("bills")
+            .select("id,student_id,payment_type_id,bill_number,period_month,description,amount,due_date,status")
+            .eq("institution_id", institutionId)
+            .order("period_month", { ascending: false })
+        ),
 
-      reportData.movements = await fetchAll(() =>
-        db.from("cash_movements")
-          .select("id,movement_type,category,description,amount,movement_date,created_by")
-          .eq("institution_id", institutionId)
-          .order("movement_date", { ascending: false })
-      );
+        fetchAll(() =>
+          db.from("cash_movements")
+            .select("id,movement_type,category,description,amount,movement_date,created_by")
+            .eq("institution_id", institutionId)
+            .order("movement_date", { ascending: false })
+        )
+      ]);
+
+      reportData.transactions = transactions;
+      reportData.bills = bills;
+      reportData.movements = movements;
 
       const transactionIds = reportData.transactions.map(x => x.id);
 
@@ -325,6 +332,10 @@
         reportData.transactions.map(x => [x.id, x])
       );
 
+      // Tampilkan filter terlebih dahulu agar tanggal bisa dibaca.
+      $("#pageContent").innerHTML = `${heading()}${reportFilters()}`;
+
+      // Setelah filter tersedia, siapkan laporan.
       prepareReport();
     } catch (error) {
       console.error("Laporan:", error);
