@@ -46,7 +46,7 @@
   function renderSearch(){const t=$("#payStudentResults");if(!t)return;if(term.trim().length<2){t.innerHTML='<div class="pay-hint">Ketik minimal 2 karakter: nama, kode santri, NIS, NIK, kamar, kelas, atau nama wali.</div>';return;}if(!students.length){t.innerHTML='<div class="pay-empty">Santri aktif tidak ditemukan.</div>';return;}t.innerHTML=students.map(x=>`<button class="pay-student-result" data-pay-student="${esc(x.id)}">${x.photoUrl?`<img src="${esc(x.photoUrl)}" alt="Foto santri">`:`<span class="pay-avatar">${esc(initials(x.full_name))}</span>`}<span class="pay-student-copy"><b>${esc(x.full_name)}</b><small>${esc(x.student_code)} · NIS ${esc(x.nis||"—")}</small><small>${esc(x.class_name||"Kelas —")} · ${esc(x.room_name||"Kamar —")}</small></span><b class="pay-arrow">Pilih →</b></button>`).join("");}
 
 
-async function chooseStudent(s) {
+async function chooseStudent(s, targetBillId = null) {
   student = s;
   amounts = {};
 
@@ -103,9 +103,15 @@ async function chooseStudent(s) {
     })
     .filter(x => x.remaining > 0);
 
-  bills.forEach(x => {
-    amounts[x.id] = x.remaining;
-  });
+if (targetBillId && !bills.some(x => x.id === targetBillId)) {
+  throw Error("Tagihan ini sudah lunas atau tidak tersedia lagi.");
+}
+
+bills.forEach(x => {
+  amounts[x.id] = targetBillId
+    ? (x.id === targetBillId ? x.remaining : 0)
+    : x.remaining;
+});
 
   renderEntry();
 }
@@ -140,6 +146,33 @@ async function chooseStudent(s) {
   function renderSuccess(number,amount,name){const p=$("#pageContent");p.innerHTML=heading("Pembayaran berhasil","Transaksi tersimpan dan saldo tagihan sudah diperbarui.")+`<section class="panel pay-success"><span>✓</span><h2>Pembayaran berhasil dicatat</h2><p>${esc(name)}</p><small>Nomor transaksi</small><b>${esc(number)}</b><small>Total pembayaran</small><strong>${rupiah(amount)}</strong><button class="btn btn-primary" data-pay-action="new">Catat pembayaran berikutnya</button><button class="btn btn-outline" data-pay-action="history">Lihat riwayat saya</button></section>`;}
 
   async function openPage(next="entry"){ctx=await context();mode=next;if(mode==="entry"&&!isPetugas())mode="history";if(mode==="entry"){student=null;bills=[];amounts={};term="";activeNav("paymentEntryNavigation","Catat Pembayaran");renderEntry();}else{activeNav("paymentHistoryNavigation",isPetugas()?"Riwayat Saya":"Riwayat Pembayaran");await loadHistory();}}
+  
+window.SPS_OPEN_PAYMENT_FOR_STUDENT = async function(studentId, billId) {
+  if (!ctx) ctx = await context();
+
+  if (!isPetugas()) {
+    throw Error("Hanya Petugas yang dapat mencatat pembayaran.");
+  }
+
+  const { data, error } = await db
+    .from("students")
+    .select("id,student_code,nis,nik,full_name,class_name,room_name,parent_name,parent_phone,photo_path,status,barcode_value")
+    .eq("institution_id", ctx.institutionId)
+    .eq("id", studentId)
+    .single();
+
+  if (error) throw error;
+
+  const image = await photoUrl(data.photo_path);
+
+  await openPage("entry");
+
+  await chooseStudent({
+    ...data,
+    photoUrl: image
+  }, billId);
+};
+
   async function loadHistory(){loading("Memuat riwayat pembayaran...");try{let q=db.from("transactions").select("id,student_id,transaction_number,amount,payment_method,payment_date,proof_path,notes,status,void_reason,voided_at,voided_by,created_by").eq("institution_id",ctx.institutionId).order("payment_date",{ascending:false}).limit(100);if(isPetugas())q=q.eq("created_by",ctx.userId);const {data,error}=await q;if(error)throw error;const rows=data||[];const sids=[...new Set(rows.map(x=>x.student_id))],uids=[...new Set(rows.flatMap(x=>[x.created_by,x.voided_by]).filter(Boolean))],tids=rows.map(x=>x.id);const [sr,mr,ar]=await Promise.all([sids.length?db.from("students").select("id,full_name,student_code,nis").in("id",sids):Promise.resolve({data:[],error:null}),uids.length?db.from("memberships").select("user_id,full_name,username").eq("institution_id",ctx.institutionId).in("user_id",uids):Promise.resolve({data:[],error:null}),tids.length?db.from("transaction_allocations").select("transaction_id,amount,bills(description,bill_number)").in("transaction_id",tids):Promise.resolve({data:[],error:null})]);if(sr.error)throw sr.error;if(mr.error)throw mr.error;if(ar.error)throw ar.error;const sm=Object.fromEntries((sr.data||[]).map(x=>[x.id,x])),mm=Object.fromEntries((mr.data||[]).map(x=>[x.user_id,x.full_name||x.username||"Pengguna"])),am={};(ar.data||[]).forEach(x=>(am[x.transaction_id]||=[]).push(x));renderHistory(rows.map(x=>({...x,student:sm[x.student_id]||{},creator:mm[x.created_by]||"Pengguna",allocations:am[x.id]||[]})));}catch(e){console.error(e);errorPage(e.message||"Riwayat gagal dimuat.");}}
   function historyRows(rows){if(!rows.length)return '<tr><td colspan="8"><div class="pay-empty">Belum ada transaksi yang cocok.</div></td></tr>';return rows.map(x=>`<tr><td><b>${esc(x.transaction_number)}</b></td><td><b>${esc(x.student.full_name||"Santri")}</b><small class="pay-sub">${esc(x.student.student_code||"—")} · NIS ${esc(x.student.nis||"—")}</small></td><td>${dateText(x.payment_date)}</td><td>${x.payment_method==="cash"?"Tunai":"Transfer"}</td><td><b>${rupiah(x.amount)}</b></td><td><span class="pay-status ${x.status}">${x.status==="posted"?"Tercatat":"Dibatalkan"}</span></td><td>${esc(x.creator)}</td><td><button class="table-action" data-pay-detail="${x.id}">Detail</button></td></tr>`).join("");}
   function renderHistory(rows){const p=$("#pageContent");if(!p)return;const live=rows.filter(x=>x.status==="posted");p.innerHTML=heading(isPetugas()?"Riwayat pembayaran saya":"Riwayat pembayaran","Daftar transaksi tersimpan. Pembatalan hanya dapat dilakukan Admin.")+`<div class="pay-stats"><article><small>Transaksi ditampilkan</small><b>${rows.length}</b></article><article><small>Transaksi aktif</small><b>${live.length}</b></article><article><small>Total transaksi aktif</small><b>${rupiah(live.reduce((s,x)=>s+Number(x.amount),0))}</b></article><article><small>Dibatalkan</small><b>${rows.length-live.length}</b></article></div><section class="panel table-panel"><div class="table-toolbar"><div><h3>Daftar transaksi</h3><p class="muted tiny">Maksimal 100 transaksi terbaru</p></div><div class="toolbar-controls"><input id="payHistorySearch" class="search-input" placeholder="Cari nomor atau nama santri"><button class="btn btn-outline" data-pay-action="refresh">Muat ulang</button></div></div><div class="table-scroll"><table><thead><tr><th>NO. TRANSAKSI</th><th>SANTRI</th><th>TANGGAL</th><th>METODE</th><th>NOMINAL</th><th>STATUS</th><th>PETUGAS</th><th>AKSI</th></tr></thead><tbody id="payHistoryRows">${historyRows(rows)}</tbody></table></div></section>`;$("#payHistorySearch")?.addEventListener("input",e=>{const v=e.target.value.toLowerCase();const filtered=rows.filter(x=>[x.transaction_number,x.student.full_name,x.student.student_code,x.student.nis,x.creator].join(" ").toLowerCase().includes(v));$("#payHistoryRows").innerHTML=historyRows(filtered);});}
