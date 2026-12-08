@@ -75,12 +75,205 @@ async function save(form){
  }catch(e){console.error(e);toast(e.code==="23505"?"Kode santri atau barcode sudah digunakan di lembaga ini.":(e.message||"Data gagal disimpan."),"error");if(b){b.disabled=false;b.textContent=wasEdit?"Simpan perubahan":"Simpan santri";}}
  finally{busy=false;}
 }
-async function detail(id){
- const s=rows.find(x=>x.id===id);if(!s)return;let photo=null;
- if(s.photo_path){const {data,error}=await db.storage.from("foto-santri").createSignedUrl(s.photo_path,3600);if(error)console.warn(error);photo=data?.signedUrl||null;}
- const m=document.createElement("div");m.id="dbsSheet";m.className="dbs-sheet";
- m.innerHTML=`<section class="dbs-sheet-card"><div class="dbs-handle"></div><div class="dbs-sheet-head"><div><span class="eyebrow muted">PROFIL SANTRI</span><h2>Detail santri</h2></div><button class="icon-btn" data-db-sheet-close>×</button></div><div class="dbs-profile">${photo?`<img src="${esc(photo)}" alt="Foto santri">`:`<div class="dbs-photo">${esc(initials(s.full_name))}</div>`}<div><h3>${esc(s.full_name)}</h3><p>${esc(s.student_code)} · ${esc(s.status)}</p></div></div><div class="dbs-detail-grid">${[["Kode santri",s.student_code],["NIS",s.nis],["NIK",s.nik],["Jenis kelamin",s.gender==="L"?"Laki-laki":s.gender==="P"?"Perempuan":null],["Tanggal lahir",s.birth_date],["Kelas",s.class_name],["Kamar",s.room_name],["Orang tua/wali",s.parent_name],["Nomor HP wali",s.parent_phone],["Alamat",s.address],["Status",s.status],["Barcode",s.barcode_value]].map(([a,b])=>`<div class="dbs-detail"><small>${esc(a)}</small><b>${esc(b||"—")}</b></div>`).join("")}</div>${s.notes?`<div class="dbs-notes"><b>Catatan</b><p>${esc(s.notes)}</p></div>`:""}<div class="dbs-code"><small>KODE IDENTITAS / BARCODE</small><b>${esc(s.barcode_value||s.student_code)}</b><span>Pemindaian kamera/QR disiapkan pada tahap berikutnya.</span></div>${admin()?`<div class="dbs-sheet-actions"><button class="btn btn-primary" data-db-edit="${esc(s.id)}">Ubah data santri</button></div>`:""}</section>`;
- $("#dbsSheet")?.remove();document.body.append(m);
+
+async function detail(id) {
+  const s = rows.find(x => x.id === id);
+  if (!s) return;
+
+  let photo = null;
+  if (s.photo_path) {
+    const { data, error } = await db.storage
+      .from("foto-santri")
+      .createSignedUrl(s.photo_path, 3600);
+    if (error) console.warn(error);
+    photo = data?.signedUrl || null;
+  }
+
+  const { data: billRows, error: billError } = await db
+    .from("bills")
+    .select("id,bill_number,description,amount,due_date,period_month,status,payment_types(name)")
+    .eq("institution_id", ctx.institutionId)
+    .eq("student_id", s.id)
+    .in("status", ["unpaid", "partial"])
+    .order("period_month", { ascending: true, nullsFirst: true })
+    .limit(100);
+
+  if (billError) {
+    toast("Tagihan santri gagal dimuat: " + billError.message, "error");
+    return;
+  }
+
+  const outstanding = billRows || [];
+  const paidMap = {};
+
+  if (outstanding.length) {
+    const { data, error } = await db.rpc("get_bill_paid_totals", {
+      p_institution_id: ctx.institutionId,
+      p_bill_ids: outstanding.map(x => x.id)
+    });
+
+    if (error) {
+      toast("Total pembayaran gagal dimuat: " + error.message, "error");
+      return;
+    }
+
+    (data || []).forEach(x => {
+      paidMap[x.bill_id] = Number(x.paid_amount || 0);
+    });
+  }
+
+  const rupiah = v => new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(Number(v || 0));
+
+  const dateText = v => v
+    ? new Intl.DateTimeFormat("id-ID", {
+        month: "long",
+        year: "numeric"
+      }).format(new Date(v))
+    : "Tanpa periode";
+
+  const bills = outstanding.map(b => {
+    const paid = paidMap[b.id] || 0;
+    const remaining = Math.max(0, Number(b.amount) - paid);
+    return { ...b, paid, remaining };
+  }).filter(b => b.remaining > 0);
+
+  const totalRemaining = bills.reduce(
+    (sum, b) => sum + b.remaining, 0
+  );
+
+  const billHtml = bills.length
+    ? bills.map(b => `
+      <article class="dbs-bill-card">
+        <div class="dbs-bill-head">
+          <div>
+            <b>${esc(b.description || b.payment_types?.name || "Tagihan")}</b>
+            <small>${esc(b.bill_number || "—")} · ${esc(dateText(b.period_month))}</small>
+          </div>
+          <span class="dbs-bill-status ${b.status}">
+            ${b.status === "partial" ? "Sebagian" : "Belum dibayar"}
+          </span>
+        </div>
+
+        <div class="dbs-bill-values">
+          <div><small>Total tagihan</small><b>${rupiah(b.amount)}</b></div>
+          <div><small>Sudah dibayar</small><b>${rupiah(b.paid)}</b></div>
+          <div class="dbs-bill-remaining">
+            <small>Sisa pembayaran</small>
+            <b>${rupiah(b.remaining)}</b>
+          </div>
+        </div>
+
+        ${isPetugas()
+          ? `<button class="btn btn-primary dbs-pay-button"
+               data-dbs-pay-bill="${esc(b.id)}"
+               data-dbs-pay-student="${esc(s.id)}">
+               Catat Pembayaran
+             </button>`
+          : ""}
+      </article>
+    `).join("")
+    : `<div class="dbs-bills-empty">
+         <span>✓</span>
+         <b>Tidak ada tagihan tertunggak</b>
+         <small>Semua tagihan santri sudah lunas atau belum memiliki tagihan.</small>
+       </div>`;
+
+  const m = document.createElement("div");
+  m.id = "dbsSheet";
+  m.className = "dbs-sheet";
+
+  m.innerHTML = `
+    <section class="dbs-sheet-card">
+      <div class="dbs-handle"></div>
+
+      <div class="dbs-sheet-head">
+        <div>
+          <span class="eyebrow muted">PROFIL SANTRI</span>
+          <h2>Detail santri</h2>
+        </div>
+        <button class="icon-btn" data-db-sheet-close>×</button>
+      </div>
+
+      <div class="dbs-profile">
+        ${photo
+          ? `<img src="${esc(photo)}" alt="Foto santri">`
+          : `<div class="dbs-photo">${esc(initials(s.full_name))}</div>`}
+        <div>
+          <h3>${esc(s.full_name)}</h3>
+          <p>${esc(s.student_code)} · ${esc(s.status)}</p>
+        </div>
+      </div>
+
+      <div class="dbs-detail-grid">
+        ${[
+          ["Kode santri", s.student_code],
+          ["NIS", s.nis],
+          ["NIK", s.nik],
+          ["Jenis kelamin", s.gender === "L" ? "Laki-laki" : s.gender === "P" ? "Perempuan" : null],
+          ["Tanggal lahir", s.birth_date],
+          ["Kelas", s.class_name],
+          ["Kamar", s.room_name],
+          ["Orang tua/wali", s.parent_name],
+          ["Nomor HP wali", s.parent_phone],
+          ["Alamat", s.address],
+          ["Status", s.status],
+          ["Barcode", s.barcode_value]
+        ].map(([a, b]) => `
+          <div class="dbs-detail">
+            <small>${esc(a)}</small>
+            <b>${esc(b || "—")}</b>
+          </div>
+        `).join("")}
+      </div>
+
+      ${s.notes ? `
+        <div class="dbs-notes">
+          <b>Catatan</b>
+          <p>${esc(s.notes)}</p>
+        </div>
+      ` : ""}
+
+      <div class="dbs-code">
+        <small>KODE IDENTITAS / BARCODE</small>
+        <b>${esc(s.barcode_value || s.student_code)}</b>
+        <span>Pemindaian kamera/QR disiapkan pada tahap berikutnya.</span>
+      </div>
+
+      <section class="dbs-bills-section">
+        <div class="dbs-bills-heading">
+          <div>
+            <span class="eyebrow muted">PEMANTAUAN KEUANGAN</span>
+            <h3>Tagihan belum lunas</h3>
+          </div>
+          <span class="dbs-bills-count">${bills.length} tagihan</span>
+        </div>
+
+        ${bills.length ? `
+          <div class="dbs-bills-total">
+            <small>Total seluruh tunggakan</small>
+            <b>${rupiah(totalRemaining)}</b>
+          </div>
+        ` : ""}
+
+        <div class="dbs-bills-list">${billHtml}</div>
+      </section>
+
+      ${admin() ? `
+        <div class="dbs-sheet-actions">
+          <button class="btn btn-primary" data-db-edit="${esc(s.id)}">
+            Ubah data santri
+          </button>
+        </div>
+      ` : ""}
+    </section>
+  `;
+
+  $("#dbsSheet")?.remove();
+  document.body.append(m);
 }
 async function context(user){
  if(!user){ctx=null;rows=[];return;}
@@ -91,6 +284,32 @@ async function context(user){
 document.addEventListener("click",e=>{
  const nav=e.target.closest('#mainNav [data-page="students"]');if(nav){e.preventDefault();e.stopImmediatePropagation();navActive();term="";filter="semua";load();return;}
  if(e.target.closest("[data-db-add]")){e.preventDefault();e.stopImmediatePropagation();openForm();return;}
+ 
+
+const pay = e.target.closest("[data-dbs-pay-bill]");
+if (pay) {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const studentId = pay.dataset.dbsPayStudent;
+  const billId = pay.dataset.dbsPayBill;
+
+  if (typeof window.SPS_OPEN_PAYMENT_FOR_STUDENT !== "function") {
+    toast("Modul pembayaran belum siap. Muat ulang halaman.", "error");
+    return;
+  }
+
+  $("#dbsSheet")?.remove();
+
+  window.SPS_OPEN_PAYMENT_FOR_STUDENT(studentId, billId)
+    .catch(err => {
+      console.error(err);
+      toast(err.message || "Halaman pembayaran gagal dibuka.", "error");
+    });
+
+  return;
+}
+
  const d=e.target.closest("[data-db-detail]");if(d){e.preventDefault();e.stopImmediatePropagation();detail(d.dataset.dbDetail);return;}
  const ed=e.target.closest("[data-db-edit]");if(ed){e.preventDefault();e.stopImmediatePropagation();const s=rows.find(x=>x.id===ed.dataset.dbEdit);$("#dbsSheet")?.remove();openForm(s);return;}
  if(e.target.closest("[data-db-close]")){e.preventDefault();e.stopImmediatePropagation();closeForm();return;}
