@@ -45,11 +45,71 @@
   }
   function renderSearch(){const t=$("#payStudentResults");if(!t)return;if(term.trim().length<2){t.innerHTML='<div class="pay-hint">Ketik minimal 2 karakter: nama, kode santri, NIS, NIK, kamar, kelas, atau nama wali.</div>';return;}if(!students.length){t.innerHTML='<div class="pay-empty">Santri aktif tidak ditemukan.</div>';return;}t.innerHTML=students.map(x=>`<button class="pay-student-result" data-pay-student="${esc(x.id)}">${x.photoUrl?`<img src="${esc(x.photoUrl)}" alt="Foto santri">`:`<span class="pay-avatar">${esc(initials(x.full_name))}</span>`}<span class="pay-student-copy"><b>${esc(x.full_name)}</b><small>${esc(x.student_code)} · NIS ${esc(x.nis||"—")}</small><small>${esc(x.class_name||"Kelas —")} · ${esc(x.room_name||"Kamar —")}</small></span><b class="pay-arrow">Pilih →</b></button>`).join("");}
 
-  async function chooseStudent(s){student=s;amounts={};loading("Memuat tagihan santri...");
-    const {data,error}=await db.from("bills").select("id,bill_number,period_month,description,amount,due_date,status,payment_types(name)").eq("institution_id",ctx.institutionId).eq("student_id",s.id).in("status",["unpaid","partial"]).order("period_month",{ascending:true,nullsFirst:true}).limit(100);if(error)throw error;
-    const rows=data||[];let paidMap={};if(rows.length){const {data:a,error:ae}=await db.from("transaction_allocations").select("bill_id,amount,transactions!inner(status)").in("bill_id",rows.map(x=>x.id)).eq("transactions.status","posted");if(ae)throw ae;(a||[]).forEach(x=>paidMap[x.bill_id]=(paidMap[x.bill_id]||0)+Number(x.amount));}
-    bills=rows.map(x=>({...x,paid:paidMap[x.id]||0,remaining:Math.max(0,Number(x.amount)-(paidMap[x.id]||0))})).filter(x=>x.remaining>0);bills.forEach(x=>amounts[x.id]=x.remaining);renderEntry();
+
+async function chooseStudent(s) {
+  student = s;
+  amounts = {};
+
+  loading("Memuat tagihan santri...");
+
+  const { data, error } = await db
+    .from("bills")
+    .select(
+      "id,bill_number,period_month,description,amount,due_date,status,payment_types(name)"
+    )
+    .eq("institution_id", ctx.institutionId)
+    .eq("student_id", s.id)
+    .in("status", ["unpaid", "partial"])
+    .order("period_month", {
+      ascending: true,
+      nullsFirst: true
+    })
+    .limit(100);
+
+  if (error) throw error;
+
+  const rows = data || [];
+  const paidMap = {};
+
+  if (rows.length) {
+    const { data: paidData, error: paidError } = await db.rpc(
+      "get_bill_paid_totals",
+      {
+        p_institution_id: ctx.institutionId,
+        p_bill_ids: rows.map(x => x.id)
+      }
+    );
+
+    if (paidError) throw paidError;
+
+    (paidData || []).forEach(x => {
+      paidMap[x.bill_id] = Number(x.paid_amount || 0);
+    });
   }
+
+  bills = rows
+    .map(x => {
+      const paid = paidMap[x.id] || 0;
+      const remaining = Math.max(
+        0,
+        Number(x.amount) - paid
+      );
+
+      return {
+        ...x,
+        paid,
+        remaining
+      };
+    })
+    .filter(x => x.remaining > 0);
+
+  bills.forEach(x => {
+    amounts[x.id] = x.remaining;
+  });
+
+  renderEntry();
+}
+
   function total(){return Object.values(amounts).reduce((s,v)=>s+Number(v||0),0);}
   function renderEntry(){
     const p=$("#pageContent");if(!p)return;
