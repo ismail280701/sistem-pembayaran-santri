@@ -55,10 +55,11 @@
     blue: "Biru"
   };
 
-  let context = null;
-  let currentSettings = null;
-  let loadingContext = null;
-  let saving = false;
+let context = null;
+let currentSettings = null;
+let loadingContext = null;
+let saving = false;
+let renderingSettingsPanel = false;
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -334,25 +335,41 @@
       (BACKGROUNDS[background] ? background : "soft");
   }
 
-  async function renderSettingsPanel() {
-    const form = $("#institutionSettingsForm");
-    if (!form) return;
 
-    if ($("#appearanceSettingsPanel")) return;
+async function renderSettingsPanel() {
+  const form = $("#institutionSettingsForm");
 
-    try {
-      await getContext();
+  if (
+    !form ||
+    $("#appearanceSettingsPanel") ||
+    renderingSettingsPanel
+  ) {
+    return;
+  }
 
-      const settings = await loadSettings(true);
-      const panel = buildSettingsPanel(settings);
+  // Mencegah beberapa card dibuat bersamaan.
+  renderingSettingsPanel = true;
 
+  try {
+    await getContext();
+
+    const settings = await loadSettings(true);
+    const panel = buildSettingsPanel(settings);
+
+    // Pastikan card belum dibuat oleh proses lain.
+    if (!$("#appearanceSettingsPanel")) {
       form.insertAdjacentElement("afterend", panel);
+    }
 
-    } catch (error) {
-      console.error("Memuat pengaturan tampilan:", error);
+  } catch (error) {
+    console.error("Memuat pengaturan tampilan:", error);
 
+    if (!$("#appearanceSettingsPanel")) {
       const panel = document.createElement("section");
+
+      panel.id = "appearanceSettingsPanel";
       panel.className = "panel set-panel";
+
       panel.innerHTML = `
         <b>Pengaturan tampilan belum dapat dimuat.</b>
         <p>${esc(error.message || "Terjadi kesalahan.")}</p>
@@ -360,7 +377,12 @@
 
       form.insertAdjacentElement("afterend", panel);
     }
+
+  } finally {
+    renderingSettingsPanel = false;
   }
+}
+
 
   async function saveAppearance(form) {
     if (saving) return;
