@@ -31,14 +31,26 @@
 
   const allowedPages = {
     admin: [
-      "dashboard", "students", "staff", "paymentTypes",
-      "transactions", "finance", "reports", "settings"
+      "dashboard",
+      "students",
+      "staff",
+      "paymentTypes",
+      "transactions",
+      "finance",
+      "reports",
+      "settings"
     ],
     pimpinan: [
-      "dashboard", "students", "staff", "transactions", "reports"
+      "dashboard",
+      "students",
+      "staff",
+      "transactions",
+      "reports"
     ],
     petugas: [
-      "dashboard", "students", "transactions"
+      "dashboard",
+      "students",
+      "transactions"
     ]
   };
 
@@ -108,32 +120,17 @@
         );
   }
 
-  function getLastPage() {
-    try {
-      const page = sessionStorage.getItem(LAST_PAGE_KEY);
-
-      if (
-        page &&
-        allowedPages[member?.role]?.includes(page)
-      ) {
-        return page;
-      }
-    } catch (error) {
-      console.warn("Tidak dapat membaca halaman terakhir:", error);
-    }
-
-    return "dashboard";
-  }
-
   function saveLastPage(page) {
-    if (!member || !allowedPages[member.role]?.includes(page)) {
+    if (!member) return;
+
+    if (!allowedPages[member.role]?.includes(page)) {
       return;
     }
 
     try {
       sessionStorage.setItem(LAST_PAGE_KEY, page);
     } catch (error) {
-      console.warn("Tidak dapat menyimpan halaman:", error);
+      console.warn("Gagal menyimpan halaman terakhir:", error);
     }
   }
 
@@ -190,42 +187,10 @@
 
     const allowed = allowedPages[member.role] || [];
 
-    document
-      .querySelectorAll("#mainNav [data-page]")
+    document.querySelectorAll("#mainNav [data-page]")
       .forEach(el => {
         el.hidden = !allowed.includes(el.dataset.page);
       });
-  }
-
-  function loadingPage() {
-    const content = $("#pageContent");
-    if (!content) return;
-
-    content.innerHTML = `
-      <section class="panel set-state">
-        <span class="set-spinner"></span>
-        <b>Memuat halaman...</b>
-        <small>Menyiapkan data dari database.</small>
-      </section>
-    `;
-  }
-
-  function restoreLastPage() {
-    const page = getLastPage();
-
-    if (page === "dashboard") return;
-
-    const nav = Array.from(
-      document.querySelectorAll("#mainNav [data-page]")
-    ).find(el => el.dataset.page === page);
-
-    if (nav) {
-      nav.click();
-    } else {
-      try {
-        sessionStorage.removeItem(LAST_PAGE_KEY);
-      } catch (_) {}
-    }
   }
 
   function enterApp() {
@@ -235,30 +200,20 @@
 
     if (!trigger) {
       status(
-        "Pemuat tampilan aplikasi tidak ditemukan. Muat ulang halaman.",
+        "Pemuat aplikasi tidak ditemukan. Muat ulang halaman.",
         "error"
       );
       return;
     }
 
     /*
-      Tombol pratinjau hanya dipakai untuk membuka
-      kerangka aplikasi lama. Tampilan demonstrasi
-      langsung diganti sebelum browser menampilkan halaman.
+      app.js akan membaca halaman terakhir dari sessionStorage
+      sebelum merender tampilan. Dengan demikian Dashboard
+      tidak perlu ditampilkan terlebih dahulu.
     */
-    trigger.click();
-
-    // Bersihkan notifikasi demonstrasi.
     $("#toastRegion")?.replaceChildren();
 
-    // Tampilkan pemuat halaman, bukan dashboard demonstrasi.
-    loadingPage();
-
-    applyIdentity();
-    roleMenu();
-
-    // Kembalikan pengguna ke halaman terakhir.
-    restoreLastPage();
+    trigger.click();
 
     applyIdentity();
     roleMenu();
@@ -275,7 +230,7 @@
       )
       .eq("user_id", user.id)
       .eq("is_active", true)
-      .limit(1)
+      .limit(2)
       .maybeSingle();
 
     if (membershipError) throw membershipError;
@@ -284,7 +239,7 @@
       await db.auth.signOut();
 
       throw new Error(
-        "Akun belum memiliki keanggotaan lembaga aktif. Hubungi administrator."
+        "Keanggotaan lembaga aktif tidak ditemukan. Hubungi administrator."
       );
     }
 
@@ -335,14 +290,14 @@
   }
 
   function closeProfileAndModals() {
-    // Tutup card/modal profil.
     $("#modalBackdrop")?.classList.add("hidden");
 
-    // Bersihkan isi modal agar tidak tertinggal.
     const modalBody = $("#modalBody");
-    if (modalBody) modalBody.replaceChildren();
 
-    // Bersihkan juga detail-sheet jika masih terbuka.
+    if (modalBody) {
+      modalBody.replaceChildren();
+    }
+
     document.querySelectorAll(".detail-sheet").forEach(el => {
       el.remove();
     });
@@ -357,8 +312,13 @@
     $("#appShell")?.classList.add("hidden");
     $("#loginScreen")?.classList.remove("hidden");
 
-    if ($("#username")) $("#username").value = "";
-    if ($("#password")) $("#password").value = "";
+    if ($("#username")) {
+      $("#username").value = "";
+    }
+
+    if ($("#password")) {
+      $("#password").value = "";
+    }
 
     try {
       sessionStorage.removeItem(LAST_PAGE_KEY);
@@ -366,30 +326,46 @@
   }
 
   async function logout() {
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      status(error.message, "error");
-      return;
-    }
-
-    showLoginScreen();
-
-    status(
-      "Kamu sudah logout dari aplikasi.",
-      "success"
+    const button = document.querySelector(
+      '[data-action="logout"]'
     );
+
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await db.auth.signOut();
+
+      if (error) throw error;
+
+      showLoginScreen();
+
+      status(
+        "Kamu berhasil logout dari aplikasi.",
+        "success"
+      );
+
+    } catch (error) {
+      console.error("Logout gagal:", error);
+
+      if (button) button.disabled = false;
+
+      status(
+        error.message || "Logout gagal. Silakan coba lagi.",
+        "error"
+      );
+    }
   }
 
-  // Simpan halaman terakhir ketika menu dibuka.
+  // Simpan halaman sebelum app.js menjalankan navigasi.
   document.addEventListener("click", event => {
-    const nav = event.target.closest("#mainNav [data-page]");
+    const nav = event.target.closest("[data-page]");
+
     if (!nav || !member) return;
 
     saveLastPage(nav.dataset.page);
   }, true);
 
-  // Proses login.
+  // Login.
   document.addEventListener("submit", async event => {
     if (event.target.id !== "loginForm") return;
 
@@ -411,6 +387,7 @@
 
     try {
       await login(email, password);
+
     } catch (error) {
       console.error("Login gagal:", error);
 
@@ -423,18 +400,19 @@
             );
 
       status(message, "error");
+
     } finally {
       setBusy(false);
     }
   }, true);
 
-  // Proses logout.
+  // Logout. Menangani tombol Logout pada detail profil.
   document.addEventListener("click", event => {
-    const logoutButton = event.target.closest(
+    const button = event.target.closest(
       '[data-action="logout"]'
     );
 
-    if (!logoutButton) return;
+    if (!button) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -442,27 +420,7 @@
     logout();
   }, true);
 
-  // Ganti tulisan tombol logout pada card profil.
-  function setLogoutLabel() {
-    document.querySelectorAll(
-      '[data-action="logout"]'
-    ).forEach(button => {
-      button.textContent = "Logout";
-    });
-  }
-
-  const modalBody = $("#modalBody");
-
-  if (modalBody) {
-    const modalObserver = new MutationObserver(setLogoutLabel);
-
-    modalObserver.observe(modalBody, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  // Pantau perubahan tampilan halaman.
+  // Identitas dan menu tetap sesuai role setelah halaman dirender.
   const pageObserver = new MutationObserver(() => {
     if (
       $("#appShell") &&
@@ -480,7 +438,7 @@
     });
   }
 
-  // Pantau sesi Supabase.
+  // Jika sesi berakhir atau pengguna logout dari Supabase.
   db.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" && !session) {
       showLoginScreen();
@@ -489,7 +447,7 @@
 
   prepareForm();
 
-  // Pulihkan sesi jika halaman di-refresh.
+  // Pulihkan sesi login saat browser melakukan refresh.
   (async () => {
     try {
       const { data, error } = await db.auth.getSession();
@@ -503,6 +461,7 @@
 
         enterApp();
       }
+
     } catch (error) {
       console.error("Pemulihan sesi:", error);
 
