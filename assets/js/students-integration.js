@@ -167,8 +167,8 @@ async function detail(id) {
           </div>
         </div>
 
-        ${isPetugas()
-          ? `<button class="btn btn-primary dbs-pay-button"
+${ctx?.role === "petugas"
+  ? `<button class="btn btn-primary dbs-pay-button"
                data-dbs-pay-bill="${esc(b.id)}"
                data-dbs-pay-student="${esc(s.id)}">
                Catat Pembayaran
