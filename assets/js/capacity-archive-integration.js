@@ -90,40 +90,51 @@
     return context;
   }
 
-  async function fetchAll(table, columns = "*") {
-    const rows = [];
-    let offset = 0;
 
-    while (true) {
-      let query = db
-        .from(table)
-        .select(columns)
-        .eq("institution_id", context.institutionId)
-        .range(offset, offset + 999);
+async function fetchAll(table, columns = "*") {
+  const rows = [];
+  let offset = 0;
 
-      const { data, error } = await query;
+  const key = table === "institutions"
+    ? "id"
+    : "institution_id";
 
-      if (error) throw error;
-
-      const batch = data || [];
-      rows.push(...batch);
-
-      if (batch.length < 1000) break;
-      offset += 1000;
-    }
-
-    return rows;
-  }
-
-  async function countTable(table) {
-    const { count, error } = await db
+  while (true) {
+    const { data, error } = await db
       .from(table)
-      .select("id", { count: "exact", head: true })
-      .eq("institution_id", context.institutionId);
+      .select(columns)
+      .eq(key, context.institutionId)
+      .range(offset, offset + 999);
 
     if (error) throw error;
-    return Number(count || 0);
+
+    const batch = data || [];
+    rows.push(...batch);
+
+    if (batch.length < 1000) break;
+    offset += 1000;
   }
+
+  return rows;
+}
+
+
+
+async function countTable(table) {
+  const key = table === "institutions"
+    ? "id"
+    : "institution_id";
+
+  const { count, error } = await db
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq(key, context.institutionId);
+
+  if (error) throw error;
+
+  return Number(count || 0);
+}
+
 
   async function countStudentStatus(status) {
     const { count, error } = await db
