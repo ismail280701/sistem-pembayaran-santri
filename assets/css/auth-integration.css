@@ -8,3 +8,49 @@
 .auth-data-notice{margin:0 0 18px;padding:12px 14px;border-radius:11px;background:#fff8e9;border:1px solid #f0dfb7;color:#76591f;font-size:11px;line-height:1.65}
 .auth-data-notice strong{font-weight:800}
 #mainNav [hidden]{display:none!important}
+
+/* =========================================
+   SIDEBAR FIX - MENU SCROLL, PROFIL TETAP
+========================================= */
+
+/* Sidebar tidak ikut memanjang ketika isi menu banyak */
+.sidebar {
+  overflow: hidden;
+}
+
+/* Hanya bagian menu utama yang bisa digulir */
+.main-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+}
+
+/* Area bantuan dan profil selalu berada di bawah */
+.sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+/* Scrollbar menu dibuat lebih tipis */
+.main-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.main-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .22);
+  border-radius: 10px;
+}
+
+.main-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Pastikan profil tetap bisa diklik */
+.profile-mini {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  cursor: pointer;
+}
