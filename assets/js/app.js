@@ -108,7 +108,40 @@
     $("#topUserName").textContent=$("#userName").textContent;
     $("#userRole").textContent=roleNames[state.role];$("#topUserRole").textContent=roleNames[state.role];
   }
-  function enter(role){state.role=role;state.page="dashboard";state.search="";$("#loginScreen").classList.add("hidden");$("#appShell").classList.remove("hidden");render();toast("Mode pratinjau "+roleNames[role]+" aktif.");}
+  
+function enter(role) {
+  state.role = role;
+
+  // Ambil halaman terakhir sebelum render pertama.
+  let savedPage = null;
+
+  try {
+    savedPage = sessionStorage.getItem("sps_last_page");
+  } catch (error) {
+    console.warn("Tidak dapat membaca halaman terakhir:", error);
+  }
+
+  // Pastikan halaman yang disimpan memang boleh dibuka role ini.
+  const availablePages = menus[role] || [];
+
+  const validPage = availablePages.some(
+    item => item[0] === savedPage
+  );
+
+  state.page = validPage ? savedPage : "dashboard";
+
+  state.search = "";
+  state.filter = "Semua";
+
+  $("#toastRegion")?.replaceChildren();
+
+  $("#loginScreen").classList.add("hidden");
+  $("#appShell").classList.remove("hidden");
+
+  // Hanya satu kali render, langsung ke halaman tujuan.
+  render();
+}
+
   function showModal(title,body,eyebrow="FORMULIR"){ $("#modalTitle").textContent=title;$("#modalEyebrow").textContent=eyebrow;$("#modalBody").innerHTML=body;$("#modalBackdrop").classList.remove("hidden"); }
   function closeModal(){$("#modalBackdrop").classList.add("hidden")}
   function studentDetail(id){const s=state.students.find(x=>x.id===id);if(!s)return;const history=state.transactions.filter(t=>t.nis===s.nis);const wrap=document.createElement("div");wrap.className="detail-sheet";wrap.innerHTML=`<div class="sheet-card"><div class="sheet-handle"></div><div class="sheet-head"><b>Detail santri</b><button class="icon-btn" data-close-sheet>×</button></div><div class="sheet-profile"><div class="sheet-avatar">${initials(s.name)}</div><div><h3>${s.name}</h3><p>${s.id} · ${s.status}</p></div></div><div class="detail-grid">${[["NIS",s.nis],["Kelas",s.className],["Kamar",s.room],["Orang tua/wali",s.parent],["Nomor kontak",s.phone],["Status SPP",s.paid]].map(x=>`<div class="detail-item"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div><div class="section-title">Barcode santri</div><div class="notice">Kode identitas: <b>${s.id}</b><br>Visual QR dan pemindaian kamera akan diaktifkan pada tahap integrasi.</div><div class="section-title">Riwayat pembayaran</div><div class="table-scroll"><table><thead><tr><th>TRANSAKSI</th><th>JENIS</th><th>TANGGAL</th><th>NOMINAL</th><th>STATUS</th></tr></thead><tbody>${history.length?history.map(t=>`<tr><td>${t.id}</td><td>${t.type}</td><td>${t.date}</td><td>${money(t.amount)}</td><td><span class="status ${statusClass(t.status)}">${t.status}</span></td></tr>`).join(""):`<tr><td colspan="5">Belum ada riwayat transaksi demonstrasi.</td></tr>`}</tbody></table></div></div>`;document.body.append(wrap);wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest("[data-close-sheet]"))wrap.remove()})}
@@ -150,7 +183,7 @@
     if(e.target.closest("#openSidebar")){$("#sidebar").classList.add("open");$(".mobile-overlay").classList.add("active")}
     if(e.target.closest("#closeSidebar")){$("#sidebar").classList.remove("open");$(".mobile-overlay").classList.remove("active")}
     if(e.target.closest("#notificationBtn"))toast("Belum ada notifikasi baru.");
-    if(e.target.closest("#profileMenu"))showModal("Akun pengguna",`<div class="detail-item"><small>Nama</small><b>${$("#userName").textContent}</b></div><div class="detail-item" style="margin-top:8px"><small>Hak akses</small><b>${roleNames[state.role]}</b></div><div class="modal-actions"><button class="btn btn-danger" data-action="logout">Keluar dari pratinjau</button></div>`);
+    if(e.target.closest("#profileMenu"))showModal("Akun pengguna",`<div class="detail-item"><small>Nama</small><b>${$("#userName").textContent}</b></div><div class="detail-item" style="margin-top:8px"><small>Hak akses</small><b>${roleNames[state.role]}</b></div><div class="modal-actions"><button class="btn btn-danger" data-action="logout">Logout</button></div>`);
     if(act?.dataset.action==="logout"){closeModal();$("#appShell").classList.add("hidden");$("#loginScreen").classList.remove("hidden")}
   });
   document.addEventListener("input",e=>{
