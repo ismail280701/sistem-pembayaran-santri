@@ -17,6 +17,8 @@
   const $ = (selector, root = document) =>
     root.querySelector(selector);
 
+  const LAST_PAGE_KEY = "sps_last_page";
+
   let member = null;
   let institution = null;
   let busy = false;
@@ -25,6 +27,19 @@
     admin: "Admin",
     pimpinan: "Pimpinan / Pengawas",
     petugas: "Petugas Pembayaran"
+  };
+
+  const allowedPages = {
+    admin: [
+      "dashboard", "students", "staff", "paymentTypes",
+      "transactions", "finance", "reports", "settings"
+    ],
+    pimpinan: [
+      "dashboard", "students", "staff", "transactions", "reports"
+    ],
+    petugas: [
+      "dashboard", "students", "transactions"
+    ]
   };
 
   function status(message, type = "info") {
@@ -81,7 +96,6 @@
     busy = value;
 
     const button = $('#loginForm button[type="submit"]');
-
     if (!button) return;
 
     button.disabled = value;
@@ -92,6 +106,35 @@
           button.dataset.original ||
           'Masuk <span>→</span>'
         );
+  }
+
+  function getLastPage() {
+    try {
+      const page = sessionStorage.getItem(LAST_PAGE_KEY);
+
+      if (
+        page &&
+        allowedPages[member?.role]?.includes(page)
+      ) {
+        return page;
+      }
+    } catch (error) {
+      console.warn("Tidak dapat membaca halaman terakhir:", error);
+    }
+
+    return "dashboard";
+  }
+
+  function saveLastPage(page) {
+    if (!member || !allowedPages[member.role]?.includes(page)) {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(LAST_PAGE_KEY, page);
+    } catch (error) {
+      console.warn("Tidak dapat menyimpan halaman:", error);
+    }
   }
 
   function applyIdentity() {
@@ -108,13 +151,11 @@
 
     ["#userName", "#topUserName"].forEach(selector => {
       const el = $(selector);
-
       if (el) el.textContent = name;
     });
 
     ["#userRole", "#topUserRole"].forEach(selector => {
       const el = $(selector);
-
       if (el) el.textContent = role;
     });
 
@@ -147,45 +188,44 @@
   function roleMenu() {
     if (!member) return;
 
-    const allowed = {
-      admin: [
-        "dashboard",
-        "students",
-        "staff",
-        "paymentTypes",
-        "transactions",
-        "finance",
-        "reports",
-        "settings"
-      ],
-
-      pimpinan: [
-        "dashboard",
-        "students",
-        "staff"
-      ],
-
-      petugas: [
-        "dashboard",
-        "students"
-      ]
-    }[member.role] || [];
+    const allowed = allowedPages[member.role] || [];
 
     document
       .querySelectorAll("#mainNav [data-page]")
       .forEach(el => {
         el.hidden = !allowed.includes(el.dataset.page);
       });
+  }
 
-    /*
-      Menu riwayat pembayaran dan laporan untuk Pimpinan
-      dibuat oleh modul integrasi masing-masing.
+  function loadingPage() {
+    const content = $("#pageContent");
+    if (!content) return;
 
-      Modul tersebut mengatur hak akses:
-      - Pimpinan hanya melihat data.
-      - Pimpinan tidak dapat membatalkan transaksi.
-      - Pimpinan tidak dapat menyimpan laporan PDF.
-    */
+    content.innerHTML = `
+      <section class="panel set-state">
+        <span class="set-spinner"></span>
+        <b>Memuat halaman...</b>
+        <small>Menyiapkan data dari database.</small>
+      </section>
+    `;
+  }
+
+  function restoreLastPage() {
+    const page = getLastPage();
+
+    if (page === "dashboard") return;
+
+    const nav = Array.from(
+      document.querySelectorAll("#mainNav [data-page]")
+    ).find(el => el.dataset.page === page);
+
+    if (nav) {
+      nav.click();
+    } else {
+      try {
+        sessionStorage.removeItem(LAST_PAGE_KEY);
+      } catch (_) {}
+    }
   }
 
   function enterApp() {
@@ -198,32 +238,45 @@
         "Pemuat tampilan aplikasi tidak ditemukan. Muat ulang halaman.",
         "error"
       );
-
       return;
     }
 
     /*
-      Tombol ini hanya digunakan untuk membuka
-      kerangka tampilan aplikasi yang sudah ada.
-      Data modul tetap dimuat oleh integrasi Supabase.
+      Tombol pratinjau hanya dipakai untuk membuka
+      kerangka aplikasi lama. Tampilan demonstrasi
+      langsung diganti sebelum browser menampilkan halaman.
     */
     trigger.click();
+
+    // Bersihkan notifikasi demonstrasi.
+    $("#toastRegion")?.replaceChildren();
+
+    // Tampilkan pemuat halaman, bukan dashboard demonstrasi.
+    loadingPage();
+
+    applyIdentity();
+    roleMenu();
+
+    // Kembalikan pengguna ke halaman terakhir.
+    restoreLastPage();
 
     applyIdentity();
     roleMenu();
   }
 
   async function loadMember(user) {
-    const { data: membership, error: membershipError } =
-      await db
-        .from("memberships")
-        .select(
-          "id,institution_id,user_id,full_name,username,role,is_active"
-        )
-        .eq("user_id", user.id)
-        .eq("is_active", true)
-        .limit(1)
-        .maybeSingle();
+    const {
+      data: membership,
+      error: membershipError
+    } = await db
+      .from("memberships")
+      .select(
+        "id,institution_id,user_id,full_name,username,role,is_active"
+      )
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
 
     if (membershipError) throw membershipError;
 
@@ -241,16 +294,17 @@
       )
     ) {
       await db.auth.signOut();
-
       throw new Error("Role akun tidak dikenali.");
     }
 
-    const { data: institutionData, error: institutionError } =
-      await db
-        .from("institutions")
-        .select("id,name,address")
-        .eq("id", membership.institution_id)
-        .single();
+    const {
+      data: institutionData,
+      error: institutionError
+    } = await db
+      .from("institutions")
+      .select("id,name,address")
+      .eq("id", membership.institution_id)
+      .single();
 
     if (institutionError) throw institutionError;
 
@@ -280,6 +334,37 @@
     enterApp();
   }
 
+  function closeProfileAndModals() {
+    // Tutup card/modal profil.
+    $("#modalBackdrop")?.classList.add("hidden");
+
+    // Bersihkan isi modal agar tidak tertinggal.
+    const modalBody = $("#modalBody");
+    if (modalBody) modalBody.replaceChildren();
+
+    // Bersihkan juga detail-sheet jika masih terbuka.
+    document.querySelectorAll(".detail-sheet").forEach(el => {
+      el.remove();
+    });
+  }
+
+  function showLoginScreen() {
+    member = null;
+    institution = null;
+
+    closeProfileAndModals();
+
+    $("#appShell")?.classList.add("hidden");
+    $("#loginScreen")?.classList.remove("hidden");
+
+    if ($("#username")) $("#username").value = "";
+    if ($("#password")) $("#password").value = "";
+
+    try {
+      sessionStorage.removeItem(LAST_PAGE_KEY);
+    } catch (_) {}
+  }
+
   async function logout() {
     const { error } = await db.auth.signOut();
 
@@ -288,21 +373,23 @@
       return;
     }
 
-    member = null;
-    institution = null;
-
-    $("#appShell")?.classList.add("hidden");
-    $("#loginScreen")?.classList.remove("hidden");
-
-    if ($("#username")) $("#username").value = "";
-    if ($("#password")) $("#password").value = "";
+    showLoginScreen();
 
     status(
-      "Kamu sudah keluar dari aplikasi.",
+      "Kamu sudah logout dari aplikasi.",
       "success"
     );
   }
 
+  // Simpan halaman terakhir ketika menu dibuka.
+  document.addEventListener("click", event => {
+    const nav = event.target.closest("#mainNav [data-page]");
+    if (!nav || !member) return;
+
+    saveLastPage(nav.dataset.page);
+  }, true);
+
+  // Proses login.
   document.addEventListener("submit", async event => {
     if (event.target.id !== "loginForm") return;
 
@@ -315,11 +402,7 @@
     const password = $("#password")?.value;
 
     if (!email || !password) {
-      status(
-        "Masukkan email dan password.",
-        "error"
-      );
-
+      status("Masukkan email dan password.", "error");
       return;
     }
 
@@ -332,9 +415,7 @@
       console.error("Login gagal:", error);
 
       const message =
-        error.message?.includes(
-          "Invalid login credentials"
-        )
+        error.message?.includes("Invalid login credentials")
           ? "Email atau password salah."
           : (
               error.message ||
@@ -347,20 +428,42 @@
     }
   }, true);
 
+  // Proses logout.
   document.addEventListener("click", event => {
     const logoutButton = event.target.closest(
       '[data-action="logout"]'
     );
 
-    if (logoutButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+    if (!logoutButton) return;
 
-      logout();
-    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    logout();
   }, true);
 
-  const observer = new MutationObserver(() => {
+  // Ganti tulisan tombol logout pada card profil.
+  function setLogoutLabel() {
+    document.querySelectorAll(
+      '[data-action="logout"]'
+    ).forEach(button => {
+      button.textContent = "Logout";
+    });
+  }
+
+  const modalBody = $("#modalBody");
+
+  if (modalBody) {
+    const modalObserver = new MutationObserver(setLogoutLabel);
+
+    modalObserver.observe(modalBody, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  // Pantau perubahan tampilan halaman.
+  const pageObserver = new MutationObserver(() => {
     if (
       $("#appShell") &&
       !$("#appShell").classList.contains("hidden") &&
@@ -372,23 +475,21 @@
   });
 
   if ($("#pageContent")) {
-    observer.observe($("#pageContent"), {
+    pageObserver.observe($("#pageContent"), {
       childList: true
     });
   }
 
+  // Pantau sesi Supabase.
   db.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT" && !session) {
-      member = null;
-      institution = null;
-
-      $("#appShell")?.classList.add("hidden");
-      $("#loginScreen")?.classList.remove("hidden");
+      showLoginScreen();
     }
   });
 
   prepareForm();
 
+  // Pulihkan sesi jika halaman di-refresh.
   (async () => {
     try {
       const { data, error } = await db.auth.getSession();
