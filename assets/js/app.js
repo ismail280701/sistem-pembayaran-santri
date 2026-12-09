@@ -125,11 +125,11 @@ function enter(role) {
     admin: [
       "dashboard", "students", "staff", "paymentTypes",
       "bills", "transactions", "paymentHistory",
-      "finance", "reports", "settings"
+      "finance", "reports", "settings", "audit"
     ],
     pimpinan: [
       "dashboard", "students", "staff", "bills",
-      "transactions", "paymentHistory", "finance", "reports"
+      "transactions", "paymentHistory", "finance", "reports", "audit"
     ],
     petugas: [
       "dashboard", "students", "transactions",
