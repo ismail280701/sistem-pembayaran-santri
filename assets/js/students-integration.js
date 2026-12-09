@@ -275,11 +275,21 @@ ${ctx?.role === "petugas"
   $("#dbsSheet")?.remove();
   document.body.append(m);
 }
-async function context(user){
- if(!user){ctx=null;rows=[];return;}
- const {data:m,error}=await db.from("memberships").select("institution_id,role,is_active").eq("user_id",user.id).eq("is_active",true).limit(1).maybeSingle();if(error)throw error;if(!m)throw Error("Keanggotaan lembaga aktif tidak ditemukan.");
- const {data:i,error:ie}=await db.from("institutions").select("id,name").eq("id",m.institution_id).single();if(ie)throw ie;
- ctx={institutionId:m.institution_id,role:m.role,institutionName:i.name};
+async function context(user) {
+  if (!user) {
+    ctx = null;
+    rows = [];
+    return;
+  }
+
+  const shared = await window.SPS_CORE.getContext();
+
+  ctx = {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    role: shared.role,
+    institutionName: shared.institutionName
+  };
 }
 document.addEventListener("click",e=>{
  const nav=e.target.closest('#mainNav [data-page="students"]');if(nav){e.preventDefault();e.stopImmediatePropagation();navActive();term="";filter="semua";load();return;}
