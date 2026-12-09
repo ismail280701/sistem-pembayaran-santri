@@ -9,7 +9,7 @@
     return;
   }
 
-  const db = const db = window.SPS_CORE.db;
+  const db = window.SPS_CORE.db;
   const $ = (selector, root = document) => root.querySelector(selector);
 
   const TABLES = [
