@@ -329,6 +329,32 @@ if (pay) {
 document.addEventListener("input",e=>{if(e.target.id==="dbsSearch"){term=e.target.value;clearTimeout(timer);timer=setTimeout(load,350);}});
 document.addEventListener("change",e=>{if(e.target.id==="dbsFilter"){filter=e.target.value;render();}});
 document.addEventListener("submit",e=>{if(e.target.id==="dbsForm"){e.preventDefault();e.stopImmediatePropagation();save(e.target);}},true);
-db.auth.onAuthStateChange((event,session)=>{Promise.resolve().then(async()=>{if(!session?.user){ctx=null;rows=[];return;}try{await context(session.user);}catch(e){console.error("Konteks Data Santri:",e);ctx=null;}});});
+db.auth.onAuthStateChange((event, session) => {
+  Promise.resolve().then(async () => {
+    if (!session?.user) {
+      ctx = null;
+      rows = [];
+      return;
+    }
+
+    try {
+      await context(session.user);
+    } catch (error) {
+      console.error("Konteks Data Santri:", error);
+      ctx = null;
+    }
+  });
+});
+
+(async () => {
+  try {
+    const shared = await window.SPS_CORE.getContext();
+    await context({ id: shared.userId });
+  } catch (error) {
+    if (error.message !== "Sesi login tidak ditemukan.") {
+      console.error("Inisialisasi Data Santri:", error);
+    }
+  }
+})();
 (async()=>{const {data,error}=await db.auth.getSession();if(error){console.error(error);return;}if(data.session?.user){try{await context(data.session.user);}catch(e){console.error(e);}}})();
 })();
