@@ -107,6 +107,7 @@
     $("#userName").textContent=state.role==="petugas"?"Ahmad Syukri":state.role==="pimpinan"?"Abdul Karim":"Ismail";
     $("#topUserName").textContent=$("#userName").textContent;
     $("#userRole").textContent=roleNames[state.role];$("#topUserRole").textContent=roleNames[state.role];
+    document.dispatchEvent(new CustomEvent("sps:page-rendered", {detail: {page: state.page,role: state.role}}));
   }
   
 function enter(role) {
