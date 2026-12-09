@@ -25,7 +25,8 @@ const db = window.SPS_CORE.db;
     pimpinan: "Pimpinan / Pengawas",
     petugas: "Petugas Pembayaran"
   };
-  const allowedPages = {
+
+const allowedPages = {
   admin: [
     "dashboard",
     "students",
@@ -33,6 +34,7 @@ const db = window.SPS_CORE.db;
     "paymentTypes",
     "bills",
     "transactions",
+    "paymentHistory",
     "finance",
     "reports",
     "settings"
@@ -44,13 +46,17 @@ const db = window.SPS_CORE.db;
     "staff",
     "bills",
     "transactions",
+    "paymentHistory",
+    "finance",
     "reports"
   ],
 
   petugas: [
     "dashboard",
     "students",
-    "transactions"
+    "transactions",
+    "paymentEntry",
+    "paymentHistory"
   ]
 };
 
@@ -120,19 +126,19 @@ const db = window.SPS_CORE.db;
         );
   }
 
-  function saveLastPage(page) {
-    if (!member) return;
+function saveLastPage(page) {
+  if (!member) return;
 
-    if (!allowedPages[member.role]?.includes(page)) {
-      return;
-    }
-
-    try {
-      sessionStorage.setItem(LAST_PAGE_KEY, page);
-    } catch (error) {
-      console.warn("Gagal menyimpan halaman terakhir:", error);
-    }
+  if (!allowedPages[member.role]?.includes(page)) {
+    return;
   }
+
+  try {
+    sessionStorage.setItem(LAST_PAGE_KEY, page);
+  } catch (error) {
+    console.warn("Gagal menyimpan halaman terakhir:", error);
+  }
+}
 
   function applyIdentity() {
     if (!member || !institution) return;
@@ -365,13 +371,31 @@ function showLoginScreen() {
     }
   }
 
-  // Simpan halaman sebelum app.js menjalankan navigasi.
+  // Simpan semua jenis navigasi, termasuk menu khusus dari modul integrasi.
   document.addEventListener("click", event => {
-    const nav = event.target.closest("[data-page]");
+    if (!member) return;
 
-    if (!nav || !member) return;
+    const nav = event.target.closest(
+      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation"
+    );
 
-    saveLastPage(nav.dataset.page);
+    if (!nav) return;
+
+    let page = nav.dataset.page || "";
+
+    if (nav.id === "billsNavigation") {
+      page = "bills";
+    } else if (nav.id === "financeNavigation") {
+      page = "finance";
+    } else if (nav.id === "reportsNavigation") {
+      page = "reports";
+    } else if (nav.id === "paymentEntryNavigation") {
+      page = "paymentEntry";
+    } else if (nav.id === "paymentHistoryNavigation") {
+      page = "paymentHistory";
+    }
+
+    if (page) saveLastPage(page);
   }, true);
 
   // Login.
