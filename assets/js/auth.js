@@ -25,31 +25,34 @@ const db = window.SPS_CORE.db;
     pimpinan: "Pimpinan / Pengawas",
     petugas: "Petugas Pembayaran"
   };
-
   const allowedPages = {
-    admin: [
-      "dashboard",
-      "students",
-      "staff",
-      "paymentTypes",
-      "transactions",
-      "finance",
-      "reports",
-      "settings"
-    ],
-    pimpinan: [
-      "dashboard",
-      "students",
-      "staff",
-      "transactions",
-      "reports"
-    ],
-    petugas: [
-      "dashboard",
-      "students",
-      "transactions"
-    ]
-  };
+  admin: [
+    "dashboard",
+    "students",
+    "staff",
+    "paymentTypes",
+    "bills",
+    "transactions",
+    "finance",
+    "reports",
+    "settings"
+  ],
+
+  pimpinan: [
+    "dashboard",
+    "students",
+    "staff",
+    "bills",
+    "transactions",
+    "reports"
+  ],
+
+  petugas: [
+    "dashboard",
+    "students",
+    "transactions"
+  ]
+};
 
   function status(message, type = "info") {
     let el = $("#authStatus");
