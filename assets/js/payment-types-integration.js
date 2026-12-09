@@ -46,45 +46,21 @@
     setTimeout(() => item.remove(), 3500);
   }
 
-  async function getAdminContext() {
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
+async function getAdminContext() {
+  const shared = await window.SPS_CORE.getContext();
 
-    if (sessionError) throw sessionError;
-
-    const user = sessionData.session?.user;
-    if (!user) throw new Error("Sesi login tidak ditemukan.");
-
-    const { data, error } = await db.from("memberships")
-      .select("institution_id,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-
-    if (!data || data.length !== 1) {
-      throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    }
-
-    if (data[0].role !== "admin") {
-      throw new Error("Hanya Admin yang dapat mengelola jenis pembayaran.");
-    }
-
-    const { data: institution, error: institutionError } =
-      await db.from("institutions")
-        .select("id,name")
-        .eq("id", data[0].institution_id)
-        .single();
-
-    if (institutionError) throw institutionError;
-
-    return {
-      userId: user.id,
-      institutionId: data[0].institution_id,
-      institutionName: institution.name
-    };
+  if (shared.role !== "admin") {
+    throw new Error(
+      "Hanya Admin yang dapat mengelola jenis pembayaran."
+    );
   }
+
+  return {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName
+  };
+}
 
   function heading() {
     return `
