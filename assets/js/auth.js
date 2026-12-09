@@ -26,6 +26,7 @@ const db = window.SPS_CORE.db;
     petugas: "Petugas Pembayaran"
   };
 
+
 const allowedPages = {
   admin: [
     "dashboard",
@@ -37,7 +38,7 @@ const allowedPages = {
     "paymentHistory",
     "finance",
     "reports",
-    "settings"
+    "settings",
     "audit"
   ],
 
@@ -49,7 +50,7 @@ const allowedPages = {
     "transactions",
     "paymentHistory",
     "finance",
-    "reports"
+    "reports",
     "audit"
   ],
 
@@ -61,6 +62,7 @@ const allowedPages = {
     "paymentHistory"
   ]
 };
+
 
   function status(message, type = "info") {
     let el = $("#authStatus");
@@ -378,7 +380,7 @@ function showLoginScreen() {
     if (!member) return;
 
     const nav = event.target.closest(
-      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation #auditNavigation"
+      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation, #auditNavigation"
     );
 
     if (!nav) return;
