@@ -357,4 +357,12 @@ db.auth.onAuthStateChange((event, session) => {
   }
 })();
 (async()=>{const {data,error}=await db.auth.getSession();if(error){console.error(error);return;}if(data.session?.user){try{await context(data.session.user);}catch(e){console.error(e);}}})();
+document.addEventListener("sps:restore-page", event => {
+  if (event.detail?.page !== "students") return;
+
+  navActive();
+  term = "";
+  filter = "semua";
+  load();
+});
 })();
