@@ -735,21 +735,4 @@ db.auth.onAuthStateChange((event, session) => {
   }
 })();
 
-  (async () => {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-      console.error(error);
-      return;
-    }
-
-    if (data.session?.user) {
-      try {
-        await loadContext(data.session.user);
-      } catch (error) {
-        console.error("Gagal memuat konteks Tim Pembayaran:", error);
-      }
-    }
-  })();
-
 })();
