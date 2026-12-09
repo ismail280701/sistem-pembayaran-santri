@@ -502,4 +502,9 @@ async function getMembership() {
   }
 
   refreshAccess();
+document.addEventListener("sps:restore-page", event => {
+  if (event.detail?.page === "audit") {
+    openAuditPage();
+  }
+});
 })();
