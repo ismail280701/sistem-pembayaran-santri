@@ -650,5 +650,13 @@ async function getContext() {
     observer.observe(nav, { childList: true });
   }
 
+  document.addEventListener("sps:restore-page", event => {
+    if (event.detail?.page === "bills") {
+      selectedPeriod = localMonth();
+      dueDate = "";
+      openPage();
+    }
+  });
+
   refreshNavigation();
 })();
