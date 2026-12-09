@@ -82,49 +82,17 @@
     return result;
   }
 
-  async function getContext() {
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
+async function getContext() {
+  const shared = await window.SPS_CORE.getContext();
 
-    if (sessionError) throw sessionError;
-
-    const user = sessionData.session?.user;
-    if (!user) throw new Error("Sesi login tidak ditemukan.");
-
-    const { data, error } = await db.from("memberships")
-      .select("institution_id,user_id,full_name,username,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-
-    if (!data || data.length !== 1) {
-      throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    }
-
-    const member = data[0];
-
-    if (!["admin", "pimpinan", "petugas"].includes(member.role)) {
-      throw new Error("Role akun tidak dikenali.");
-    }
-
-    const { data: institution, error: institutionError } =
-      await db.from("institutions")
-        .select("id,name")
-        .eq("id", member.institution_id)
-        .single();
-
-    if (institutionError) throw institutionError;
-
-    return {
-      userId: user.id,
-      institutionId: institution.id,
-      institutionName: institution.name,
-      name: member.full_name || member.username || "Pengguna",
-      role: member.role
-    };
-  }
+  return {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName,
+    name: shared.name,
+    role: shared.role
+  };
+}
 
   function isDashboard() {
     return Boolean(
