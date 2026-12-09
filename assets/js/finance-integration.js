@@ -60,47 +60,23 @@
     setTimeout(() => el.remove(), 3500);
   }
 
-  async function getContext() {
-    const { data: sessionData, error: sessionError } = await db.auth.getSession();
-    if (sessionError) throw sessionError;
+async function getContext() {
+  const shared = await window.SPS_CORE.getContext();
 
-    const user = sessionData.session?.user;
-    if (!user) throw new Error("Sesi login tidak ditemukan.");
-
-    const { data: memberships, error } = await db
-      .from("memberships")
-      .select("id,institution_id,user_id,full_name,username,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-    if (!memberships || memberships.length !== 1) {
-      throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    }
-
-    const membership = memberships[0];
-
-    if (!["admin", "pimpinan"].includes(membership.role)) {
-      throw new Error("Akses keuangan hanya tersedia untuk Admin dan Pimpinan.");
-    }
-
-    const { data: institution, error: institutionError } = await db
-      .from("institutions")
-      .select("id,name")
-      .eq("id", membership.institution_id)
-      .single();
-
-    if (institutionError) throw institutionError;
-
-    return {
-      userId: user.id,
-      institutionId: institution.id,
-      institutionName: institution.name,
-      name: membership.full_name || membership.username || "Pengguna",
-      role: membership.role
-    };
+  if (!["admin", "pimpinan"].includes(shared.role)) {
+    throw new Error(
+      "Akses keuangan hanya tersedia untuk Admin dan Pimpinan."
+    );
   }
+
+  return {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName,
+    name: shared.name,
+    role: shared.role
+  };
+}
 
   const isAdmin = () => ctx?.role === "admin";
 
