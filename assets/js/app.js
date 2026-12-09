@@ -109,11 +109,10 @@
     $("#userRole").textContent=roleNames[state.role];$("#topUserRole").textContent=roleNames[state.role];
     document.dispatchEvent(new CustomEvent("sps:page-rendered", {detail: {page: state.page,role: state.role}}));
   }
-  
+
 function enter(role) {
   state.role = role;
 
-  // Ambil halaman terakhir sebelum render pertama.
   let savedPage = null;
 
   try {
@@ -122,14 +121,27 @@ function enter(role) {
     console.warn("Tidak dapat membaca halaman terakhir:", error);
   }
 
-  // Pastikan halaman yang disimpan memang boleh dibuka role ini.
-  const availablePages = menus[role] || [];
+  const allowedRestorePages = {
+    admin: [
+      "dashboard", "students", "staff", "paymentTypes",
+      "bills", "transactions", "paymentHistory",
+      "finance", "reports", "settings"
+    ],
+    pimpinan: [
+      "dashboard", "students", "staff", "bills",
+      "transactions", "paymentHistory", "finance", "reports"
+    ],
+    petugas: [
+      "dashboard", "students", "transactions",
+      "paymentEntry", "paymentHistory"
+    ]
+  };
 
-  const validPage = availablePages.some(
-    item => item[0] === savedPage
-  );
+  const validPages = allowedRestorePages[role] || [];
 
-  state.page = validPage ? savedPage : "dashboard";
+  state.page = validPages.includes(savedPage)
+    ? savedPage
+    : "dashboard";
 
   state.search = "";
   state.filter = "Semua";
@@ -139,8 +151,17 @@ function enter(role) {
   $("#loginScreen").classList.add("hidden");
   $("#appShell").classList.remove("hidden");
 
-  // Hanya satu kali render, langsung ke halaman tujuan.
   render();
+
+  // Beri tahu modul integrasi halaman mana yang harus dipulihkan.
+  document.dispatchEvent(
+    new CustomEvent("sps:restore-page", {
+      detail: {
+        page: state.page,
+        role: role
+      }
+    })
+  );
 }
 
   function showModal(title,body,eyebrow="FORMULIR"){ $("#modalTitle").textContent=title;$("#modalEyebrow").textContent=eyebrow;$("#modalBody").innerHTML=body;$("#modalBackdrop").classList.remove("hidden"); }
