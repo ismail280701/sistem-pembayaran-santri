@@ -391,4 +391,9 @@
     institution = null;
     settings = null;
   });
+document.addEventListener("sps:restore-page", event => {
+  if (event.detail?.page === "settings") {
+    load();
+  }
+});
 })();
