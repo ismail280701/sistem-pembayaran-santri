@@ -54,3 +54,55 @@
   flex-shrink: 0;
   cursor: pointer;
 }
+/* =========================================
+   FINAL V1 - SIDEBAR STABIL
+========================================= */
+
+.sidebar {
+  width: 258px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand,
+.institution-switch,
+.nav-caption,
+.sidebar-bottom {
+  flex-shrink: 0;
+}
+
+.main-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: 275px;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .mobile-overlay.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+  }
+}
