@@ -9,7 +9,7 @@
     return;
   }
 
-  const db = window.supabase.createClient(cfg.url, cfg.publishableKey);
+  const db = const db = window.SPS_CORE.db;
   const $ = (selector, root = document) => root.querySelector(selector);
 
   const THEMES = {
