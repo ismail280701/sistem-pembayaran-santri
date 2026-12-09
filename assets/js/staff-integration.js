@@ -586,49 +586,22 @@
       render();
     }
   }
-
   async function loadContext(user) {
-    if (!user) {
-      ctx = null;
-      members = [];
-      return;
-    }
-
-    const { data, error } = await db
-      .from("memberships")
-      .select("institution_id,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    }
-
-    if (data.length > 1) {
-      throw new Error("Akun memiliki lebih dari satu lembaga aktif. Pemilihan lembaga perlu disiapkan.");
-    }
-
-    const membership = data[0];
-
-    const { data: institution, error: institutionError } = await db
-      .from("institutions")
-      .select("id,name")
-      .eq("id", membership.institution_id)
-      .single();
-
-    if (institutionError) throw institutionError;
-
-    ctx = {
-      userId: user.id,
-      institutionId: membership.institution_id,
-      institutionName: institution.name,
-      role: membership.role
-    };
+  if (!user) {
+    ctx = null;
+    members = [];
+    return;
   }
 
+  const shared = await window.SPS_CORE.getContext();
+
+  ctx = {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName,
+    role: shared.role
+  };
+}
   document.addEventListener("click", e => {
     const nav = e.target.closest('#mainNav [data-page="staff"]');
 
@@ -734,22 +707,33 @@ try {
     errorPage(error.message || "Gagal memuat data anggota.");
   }
 });
-  db.auth.onAuthStateChange((event, session) => {
-    Promise.resolve().then(async () => {
-      if (!session?.user) {
-        ctx = null;
-        members = [];
-        return;
-      }
+db.auth.onAuthStateChange((event, session) => {
+  Promise.resolve().then(async () => {
+    if (!session?.user) {
+      ctx = null;
+      members = [];
+      return;
+    }
 
-      try {
-        await loadContext(session.user);
-      } catch (error) {
-        console.error("Konteks Tim Pembayaran:", error);
-        ctx = null;
-      }
-    });
+    try {
+      await loadContext(session.user);
+    } catch (error) {
+      console.error("Konteks Tim Pembayaran:", error);
+      ctx = null;
+    }
   });
+});
+
+(async () => {
+  try {
+    const shared = await window.SPS_CORE.getContext();
+    await loadContext({ id: shared.userId });
+  } catch (error) {
+    if (error.message !== "Sesi login tidak ditemukan.") {
+      console.error("Inisialisasi Tim Pembayaran:", error);
+    }
+  }
+})();
 
   (async () => {
     const { data, error } = await db.auth.getSession();
