@@ -199,4 +199,20 @@ window.SPS_OPEN_PAYMENT_FOR_STUDENT = async function(studentId, billId) {
   db.auth.onAuthStateChange(()=>Promise.resolve().then(initNav));
   if($("#mainNav"))new MutationObserver(()=>{if(ctx&&!$("#paymentEntryNavigation")&&!$("#paymentHistoryNavigation"))nav();}).observe($("#mainNav"),{childList:true});
   initNav();
+  
+  document.addEventListener("sps:restore-page", event => {
+    const page = event.detail?.page;
+
+    if (page === "paymentEntry") {
+      openPage("entry").catch(error => {
+        errorPage(error.message || "Halaman gagal dipulihkan.");
+      });
+    }
+
+    if (page === "paymentHistory") {
+      openPage("history").catch(error => {
+        errorPage(error.message || "Halaman gagal dipulihkan.");
+      });
+    }
+  });
 })();
