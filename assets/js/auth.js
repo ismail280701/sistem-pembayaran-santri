@@ -38,6 +38,7 @@ const allowedPages = {
     "finance",
     "reports",
     "settings"
+    "audit"
   ],
 
   pimpinan: [
@@ -49,6 +50,7 @@ const allowedPages = {
     "paymentHistory",
     "finance",
     "reports"
+    "audit"
   ],
 
   petugas: [
@@ -376,7 +378,7 @@ function showLoginScreen() {
     if (!member) return;
 
     const nav = event.target.closest(
-      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation"
+      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation #auditNavigation"
     );
 
     if (!nav) return;
@@ -394,7 +396,9 @@ function showLoginScreen() {
     } else if (nav.id === "paymentHistoryNavigation") {
       page = "paymentHistory";
     }
-
+    else if (nav.id === "auditNavigation") {
+  page = "audit";
+}
     if (page) saveLastPage(page);
   }, true);
 
