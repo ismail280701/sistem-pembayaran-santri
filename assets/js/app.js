@@ -183,6 +183,7 @@ function enter(role) {
     if(e.target=== $("#modalBackdrop"))closeModal();
     if(e.target.closest("#openSidebar")){$("#sidebar").classList.add("open");$(".mobile-overlay").classList.add("active")}
     if(e.target.closest("#closeSidebar")){$("#sidebar").classList.remove("open");$(".mobile-overlay").classList.remove("active")}
+    if(e.target.classList.contains("mobile-overlay")){$("#sidebar")?.classList.remove("open");$(".mobile-overlay")?.classList.remove("active");}
     if(e.target.closest("#notificationBtn"))toast("Belum ada notifikasi baru.");
     if(e.target.closest("#profileMenu"))showModal("Akun pengguna",`<div class="detail-item"><small>Nama</small><b>${$("#userName").textContent}</b></div><div class="detail-item" style="margin-top:8px"><small>Hak akses</small><b>${roleNames[state.role]}</b></div><div class="modal-actions"><button class="btn btn-danger" data-action="logout">Logout</button></div>`);
     if(act?.dataset.action==="logout"){closeModal();$("#appShell").classList.add("hidden");$("#loginScreen").classList.remove("hidden")}
