@@ -699,7 +699,39 @@
       createMember(e.target);
     }
   }, true);
+// Memastikan halaman Tim Pembayaran tetap menggunakan
+// data Supabase ketika halaman dibuka kembali setelah refresh.
+document.addEventListener("sps:page-rendered", async event => {
+  if (event.detail?.page !== "staff") return;
 
+  if ($("#appShell")?.classList.contains("hidden")) return;
+
+  navActive();
+
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    const user = data.session?.user;
+
+    if (!user) return;
+
+    if (!ctx || ctx.userId !== user.id) {
+      await loadContext(user);
+    }
+
+    if (!ctx) {
+      throw new Error("Konteks lembaga belum tersedia.");
+    }
+
+    await load();
+
+  } catch (error) {
+    console.error("Pemulihan halaman Tim Pembayaran:", error);
+    errorPage(error.message || "Gagal memuat data anggota.");
+  }
+});
   db.auth.onAuthStateChange((event, session) => {
     Promise.resolve().then(async () => {
       if (!session?.user) {
