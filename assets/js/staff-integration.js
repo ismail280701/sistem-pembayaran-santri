@@ -705,10 +705,12 @@ document.addEventListener("sps:page-rendered", async event => {
   if (event.detail?.page !== "staff") return;
 
   if ($("#appShell")?.classList.contains("hidden")) return;
-
   navActive();
 
-  try {
+// Langsung tutup tampilan demo dan tampilkan indikator loading.
+loading();
+
+try {
     const { data, error } = await db.auth.getSession();
 
     if (error) throw error;
