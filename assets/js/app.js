@@ -202,6 +202,11 @@ function enter(role) {
     if(e.target.id==="paymentTypeForm"){e.preventDefault();const name=new FormData(e.target).get("name");if(!state.paymentTypes.includes(name))state.paymentTypes.push(name);closeModal();render();toast("Jenis pembayaran demonstrasi ditambahkan.")}
     if(e.target.id==="expenseForm"){e.preventDefault();const d=new FormData(e.target);state.expenses.unshift({title:d.get("title"),category:d.get("category"),amount:Number(d.get("amount")),date:new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric"}).format(new Date())});closeModal();render();toast("Pengeluaran demonstrasi berhasil dicatat.")}
   });
-  $("#togglePassword").addEventListener("click",()=>{const p=$("#password");p.type=p.type==="password"?"text":"password"});
+    $("#togglePassword").addEventListener("click",()=>{const p=$("#password");p.type=p.type==="password"?"text":"password"});
   $("#todayLabel").textContent=today;
+
+  // Jembatan resmi untuk membuka aplikasi setelah autentikasi.
+  window.SPS_APP = Object.freeze({
+    enter
+  });
 })();
