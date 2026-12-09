@@ -700,5 +700,11 @@ async function getContext() {
     }).observe(nav, { childList: true });
   }
 
+  document.addEventListener("sps:restore-page", event => {
+    if (event.detail?.page === "finance") {
+      openPage();
+    }
+  });
+
   refreshNavigation();
 })();
