@@ -1072,5 +1072,11 @@
     Promise.resolve().then(refreshNavigation);
   });
 
+  document.addEventListener("sps:restore-page", event => {
+    if (event.detail?.page === "reports") {
+      openPage();
+    }
+  });
+
   refreshNavigation();
 })();
