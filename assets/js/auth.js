@@ -3,11 +3,11 @@
   "use strict";
 
   const cfg = window.SUPABASE_CONFIG;
-
   if (!window.supabase || !cfg) {
-    console.error("Supabase SDK/config tidak tersedia.");
-    return;
-  }
+  document.body.classList.remove("sps-auth-booting");
+  console.error("Supabase SDK/config tidak tersedia.");
+  return;
+}
 
   const db = window.supabase.createClient(
     cfg.url,
@@ -18,7 +18,9 @@
     root.querySelector(selector);
 
   const LAST_PAGE_KEY = "sps_last_page";
-
+  function finishBoot() {
+  document.body.classList.remove("sps-auth-booting");
+}
   let member = null;
   let institution = null;
   let busy = false;
@@ -212,11 +214,13 @@
       tidak perlu ditampilkan terlebih dahulu.
     */
     $("#toastRegion")?.replaceChildren();
-
     trigger.click();
 
-    applyIdentity();
-    roleMenu();
+applyIdentity();
+roleMenu();
+
+// Tampilkan aplikasi setelah halaman tujuan dirender.
+finishBoot();
   }
 
   async function loadMember(user) {
@@ -463,27 +467,31 @@ function showLoginScreen() {
 
   // Pulihkan sesi login saat browser melakukan refresh.
   (async () => {
-    try {
-      const { data, error } = await db.auth.getSession();
+  try {
+    const { data, error } = await db.auth.getSession();
 
-      if (error) throw error;
+    if (error) throw error;
 
-      if (data.session?.user) {
-        await loadMember(data.session.user);
+    if (data.session?.user) {
+      await loadMember(data.session.user);
 
-        $("#loginScreen")?.classList.add("hidden");
+      $("#loginScreen")?.classList.add("hidden");
 
-        enterApp();
-      }
-
-    } catch (error) {
-      console.error("Pemulihan sesi:", error);
-
-      status(
-        error.message || "Sesi tidak dapat dipulihkan.",
-        "error"
-      );
+      enterApp();
+    } else {
+      finishBoot();
     }
-  })();
+
+  } catch (error) {
+    console.error("Pemulihan sesi:", error);
+
+    finishBoot();
+
+    status(
+      error.message || "Sesi tidak dapat dipulihkan.",
+      "error"
+    );
+  }
+})();
 
 })();
