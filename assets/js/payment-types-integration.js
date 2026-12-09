@@ -511,4 +511,14 @@ async function getAdminContext() {
     }
   });
 
+  document.addEventListener("sps:restore-page", event => {
+    if (event.detail?.page === "paymentTypes") {
+      const nav = $('#mainNav [data-page="paymentTypes"]');
+
+      if (nav) navActive(nav);
+
+      loadTypes();
+    }
+  });
+
 })();
