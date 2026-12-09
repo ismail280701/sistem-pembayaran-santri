@@ -54,32 +54,23 @@
     setTimeout(() => item.remove(), 3500);
   }
 
-  async function getMembership() {
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    const user = sessionData.session?.user;
-    if (!user) return null;
-
-    const { data, error } = await db
-      .from("memberships")
-      .select("institution_id,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-
-    if (!data || data.length !== 1) return null;
+async function getMembership() {
+  try {
+    const shared = await window.SPS_CORE.getContext();
 
     return {
-      userId: user.id,
-      institutionId: data[0].institution_id,
-      role: data[0].role
+      userId: shared.userId,
+      institutionId: shared.institutionId,
+      role: shared.role
     };
+  } catch (error) {
+    if (error.message === "Sesi login tidak ditemukan.") {
+      return null;
+    }
+
+    throw error;
   }
+}
 
   function removeNavigation() {
     $("#auditNavigation")?.remove();
