@@ -8,7 +8,7 @@
     return;
   }
 
-  const db = window.supabase.createClient(cfg.url, cfg.publishableKey);
+  const db = const db = window.SPS_CORE.db;
   const $ = (s, root = document) => root.querySelector(s);
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
