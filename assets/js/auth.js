@@ -194,33 +194,26 @@
         el.hidden = !allowed.includes(el.dataset.page);
       });
   }
-
-  function enterApp() {
-    const trigger = document.querySelector(
-      `[data-demo-role="${member.role}"]`
-    );
-
-    if (!trigger) {
-      status(
-        "Pemuat aplikasi tidak ditemukan. Muat ulang halaman.",
-        "error"
-      );
+    function enterApp() {
+    if (!member || !institution) {
+      status("Identitas pengguna belum tersedia.", "error");
       return;
     }
 
-    /*
-      app.js akan membaca halaman terakhir dari sessionStorage
-      sebelum merender tampilan. Dengan demikian Dashboard
-      tidak perlu ditampilkan terlebih dahulu.
-    */
+    if (!window.SPS_APP || typeof window.SPS_APP.enter !== "function") {
+      status("Pemuat aplikasi belum siap. Muat ulang halaman.", "error");
+      return;
+    }
+
     $("#toastRegion")?.replaceChildren();
-    trigger.click();
 
-applyIdentity();
-roleMenu();
+    // Membuka aplikasi melalui fungsi resmi, bukan tombol demo tersembunyi.
+    window.SPS_APP.enter(member.role);
 
-// Tampilkan aplikasi setelah halaman tujuan dirender.
-finishBoot();
+    applyIdentity();
+    roleMenu();
+
+    finishBoot();
   }
 
   async function loadMember(user) {
