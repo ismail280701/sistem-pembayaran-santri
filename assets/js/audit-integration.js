@@ -501,10 +501,39 @@ async function getMembership() {
     });
   }
 
-  refreshAccess();
-document.addEventListener("sps:restore-page", event => {
-  if (event.detail?.page === "audit") {
-    openAuditPage();
+document.addEventListener("sps:restore-page", async event => {
+  if (event.detail?.page !== "audit") return;
+
+  try {
+    // Periksa keanggotaan secara langsung sebelum membuka audit.
+    const membership = await getMembership();
+
+    currentRole = membership?.role || null;
+    institutionId = membership?.institutionId || null;
+
+    if (
+      !membership ||
+      !["admin", "pimpinan"].includes(membership.role)
+    ) {
+      applyNavigation();
+      return;
+    }
+
+    // Siapkan tampilan Riwayat Aktivitas.
+    searchTerm = "";
+    actionFilter = "all";
+
+    activateNavigation();
+
+    // Muat data audit dari Supabase.
+    await loadAudit();
+
+  } catch (error) {
+    console.error("Pemulihan halaman audit gagal:", error);
+
+    errorPage(
+      error.message || "Halaman Riwayat Aktivitas gagal dipulihkan."
+    );
   }
 });
 })();
