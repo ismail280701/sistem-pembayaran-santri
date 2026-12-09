@@ -3,17 +3,12 @@
   "use strict";
 
   const cfg = window.SUPABASE_CONFIG;
-  if (!window.supabase || !cfg) {
+  if (!window.supabase || !cfg || !window.SPS_CORE?.db) {
   document.body.classList.remove("sps-auth-booting");
   console.error("Supabase SDK/config tidak tersedia.");
   return;
 }
-
-  const db = window.supabase.createClient(
-    cfg.url,
-    cfg.publishableKey
-  );
-
+const db = window.SPS_CORE.db;
   const $ = (selector, root = document) =>
     root.querySelector(selector);
 
