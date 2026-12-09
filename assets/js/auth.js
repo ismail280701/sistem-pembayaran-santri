@@ -303,27 +303,41 @@
     });
   }
 
-  function showLoginScreen() {
-    member = null;
-    institution = null;
+function showLoginScreen() {
+  member = null;
+  institution = null;
 
-    closeProfileAndModals();
+  // Tutup seluruh tampilan yang mungkin tertinggal.
+  closeProfileAndModals();
 
-    $("#appShell")?.classList.add("hidden");
-    $("#loginScreen")?.classList.remove("hidden");
+  $("#sidebar")?.classList.remove("open");
+  $(".mobile-overlay")?.classList.remove("active");
 
-    if ($("#username")) {
-      $("#username").value = "";
-    }
+  document.querySelectorAll(".detail-sheet, #staffModal").forEach(el => {
+    el.remove();
+  });
 
-    if ($("#password")) {
-      $("#password").value = "";
-    }
+  // Kembalikan tampilan aplikasi ke halaman login.
+  $("#appShell")?.classList.add("hidden");
+  $("#loginScreen")?.classList.remove("hidden");
 
-    try {
-      sessionStorage.removeItem(LAST_PAGE_KEY);
-    } catch (_) {}
-  }
+  // Bersihkan form login.
+  if ($("#username")) $("#username").value = "";
+  if ($("#password")) $("#password").value = "";
+
+  // Bersihkan status tombol dan notifikasi.
+  setBusy(false);
+  clearStatus();
+
+  $("#toastRegion")?.replaceChildren();
+
+  try {
+    sessionStorage.removeItem(LAST_PAGE_KEY);
+  } catch (_) {}
+
+  // Pastikan halaman dapat menerima interaksi kembali.
+  document.body.style.overflow = "";
+}
 
   async function logout() {
     const button = document.querySelector(
