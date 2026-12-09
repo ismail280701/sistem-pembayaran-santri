@@ -2,7 +2,7 @@
   "use strict";
   const cfg = window.SUPABASE_CONFIG;
   if (!window.supabase || !cfg) { console.error("Supabase SDK/config tidak ditemukan."); return; }
-  const db = window.supabase.createClient(cfg.url, cfg.publishableKey);
+  const db = const db = window.SPS_CORE.db;
   const $ = (s, r=document) => r.querySelector(s);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const rupiah = v => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
