@@ -9,7 +9,7 @@
     return;
   }
 
-  const db = const db = window.SPS_CORE.db;
+  const db = window.SPS_CORE.db;
   const $ = (s, r = document) => r.querySelector(s);
 
   let ctx = null;
