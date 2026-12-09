@@ -81,46 +81,22 @@
     return ctx?.role === "admin";
   }
 
-  async function getContext() {
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
+async function getContext() {
+  const shared = await window.SPS_CORE.getContext();
 
-    if (sessionError) throw sessionError;
-
-    const user = sessionData.session?.user;
-    if (!user) throw new Error("Sesi login tidak ditemukan.");
-
-    const { data, error } = await db.from("memberships")
-      .select("institution_id,role,is_active")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-      .limit(2);
-
-    if (error) throw error;
-
-    if (!data || data.length !== 1) {
-      throw new Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    }
-
-    if (!["admin", "pimpinan"].includes(data[0].role)) {
-      throw new Error("Akses halaman tagihan tidak diizinkan.");
-    }
-
-    const { data: institution, error: institutionError } =
-      await db.from("institutions")
-        .select("id,name")
-        .eq("id", data[0].institution_id)
-        .single();
-
-    if (institutionError) throw institutionError;
-
-    return {
-      userId: user.id,
-      institutionId: data[0].institution_id,
-      institutionName: institution.name,
-      role: data[0].role
-    };
+  if (!["admin", "pimpinan"].includes(shared.role)) {
+    throw new Error(
+      "Akses halaman tagihan tidak diizinkan."
+    );
   }
+
+  return {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName,
+    role: shared.role
+  };
+}
 
   function navButton() {
     const nav = $("#mainNav");
