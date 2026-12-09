@@ -13,14 +13,17 @@
   let ctx=null, mode="entry", student=null, students=[], bills=[], amounts={}, term="", busy=false, timer=null;
 
   function toast(msg,type="success"){const r=$("#toastRegion");if(!r)return alert(msg);const e=document.createElement("div");e.className="toast "+type;e.textContent=msg;r.append(e);setTimeout(()=>e.remove(),3500);}
-  async function context(){
-    const {data:s,error:se}=await db.auth.getSession();if(se)throw se;const user=s.session?.user;if(!user)throw Error("Sesi login tidak ditemukan.");
-    const {data:m,error}=await db.from("memberships").select("id,institution_id,user_id,full_name,username,role,is_active").eq("user_id",user.id).eq("is_active",true).limit(2);
-    if(error)throw error;if(!m||m.length!==1)throw Error("Keanggotaan lembaga aktif tidak ditemukan.");
-    const {data:i,error:ie}=await db.from("institutions").select("id,name").eq("id",m[0].institution_id).single();if(ie)throw ie;
-    if(!["admin","pimpinan","petugas"].includes(m[0].role))throw Error("Role akun tidak dikenali.");
-    return {userId:user.id,institutionId:i.id,institutionName:i.name,name:m[0].full_name||m[0].username||"Pengguna",role:m[0].role};
-  }
+async function context() {
+  const shared = await window.SPS_CORE.getContext();
+
+  return {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    institutionName: shared.institutionName,
+    name: shared.name,
+    role: shared.role
+  };
+}
   const isPetugas=()=>ctx?.role==="petugas", isAdmin=()=>ctx?.role==="admin";
   function nav(){
     const n=$("#mainNav");if(!n||!ctx)return;
