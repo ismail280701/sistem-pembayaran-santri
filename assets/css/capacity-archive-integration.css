@@ -1,0 +1,418 @@
+
+/* =========================================
+   TAHAP 10C - KAPASITAS DATA DAN ARSIP
+========================================= */
+
+.cap-panel {
+  margin-top: 20px;
+  padding: 22px;
+}
+
+.cap-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.cap-heading > div:first-child {
+  position: relative;
+  padding-left: 50px;
+}
+
+.cap-heading .set-section-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.cap-heading h2 {
+  margin: 3px 0 5px;
+  font-size: 17px;
+}
+
+.cap-heading p,
+.cap-subheading p,
+.cap-archive-box p,
+.cap-backup-box p,
+.cap-notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.cap-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.cap-count-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcfd;
+}
+
+.cap-count-card span,
+.cap-count-card small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.cap-count-card b {
+  display: block;
+  margin: 7px 0 4px;
+  color: var(--navy);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.cap-table-wrap {
+  margin-top: 20px;
+}
+
+.cap-subheading {
+  margin-bottom: 12px;
+}
+
+.cap-subheading h3,
+.cap-archive-box h3,
+.cap-backup-box h3 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.cap-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cap-table th,
+.cap-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 11px;
+}
+
+.cap-table th {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+.cap-table .cap-number {
+  width: 130px;
+  color: var(--navy);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-archive-box,
+.cap-backup-box {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.cap-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.cap-status-list span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #f5f7f9;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.cap-status-list b {
+  color: var(--navy);
+}
+
+.cap-archive-box .btn,
+.cap-backup-box .btn {
+  align-self: flex-start;
+  min-height: 42px;
+}
+
+.cap-backup-box small {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.cap-notice {
+  margin-top: 18px;
+  padding: 15px;
+  border-radius: 11px;
+  background: #f5f7fa;
+}
+
+.cap-notice b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--navy);
+  font-size: 11px;
+}
+
+.cap-safety-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #edf7f1;
+  color: #286443;
+}
+
+.cap-safety-note > span {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cap-safety-note p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.cap-loading,
+.cap-error {
+  display: flex;
+  min-height: 130px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.cap-loading b,
+.cap-error b {
+  font-size: 12px;
+}
+
+.cap-loading small,
+.cap-error p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cap-error {
+  color: var(--red);
+}
+
+.cap-heading button:disabled,
+.cap-panel button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  .cap-panel {
+    padding: 16px;
+  }
+
+  .cap-heading {
+    flex-direction: column;
+  }
+
+  .cap-heading > button {
+    width: 100%;
+  }
+
+  .cap-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cap-count-card {
+    padding: 13px;
+  }
+
+  .cap-count-card b {
+    font-size: 22px;
+  }
+
+  .cap-table th,
+  .cap-table td {
+    padding: 10px 7px;
+    font-size: 10px;
+  }
+
+  .cap-table .cap-number {
+    width: 90px;
+  }
+
+  .cap-archive-box .btn,
+  .cap-backup-box .btn {
+    width: 100%;
+  }
+}
+
+/* PEMANTAUAN KAPASITAS SUPABASE */
+
+.cap-usage-monitor {
+  margin-bottom: 24px;
+}
+
+.cap-usage-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cap-usage-title h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.cap-usage-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cap-usage-title button {
+  min-width: 40px;
+}
+
+.cap-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cap-usage-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cap-usage-head,
+.cap-usage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap-usage-head b {
+  font-size: 12px;
+}
+
+.cap-usage-head span {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cap-usage-card.safe .cap-usage-head span {
+  color: #278052;
+}
+
+.cap-usage-card.warning .cap-usage-head span {
+  color: #a66b12;
+}
+
+.cap-usage-card.critical .cap-usage-head span {
+  color: #c03939;
+}
+
+.cap-usage-card strong {
+  display: block;
+  margin: 13px 0 3px;
+  color: var(--navy);
+  font-size: 23px;
+}
+
+.cap-usage-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.cap-usage-track {
+  height: 8px;
+  margin: 15px 0 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf0f3;
+}
+
+.cap-usage-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #27966a;
+}
+
+.cap-usage-card.warning .cap-usage-track span {
+  background: #d99b36;
+}
+
+.cap-usage-card.critical .cap-usage-track span {
+  background: #d64b4b;
+}
+
+.cap-usage-foot {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.cap-usage-note {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f5f7fa;
+}
+
+.cap-usage-note b {
+  font-size: 11px;
+  color: var(--navy);
+}
+
+.cap-usage-note p,
+.cap-usage-error {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.cap-usage-note p {
+  margin: 5px 0 0;
+}
+
+.cap-usage-error {
+  padding: 12px;
+}
+
+@media (max-width: 650px) {
+  .cap-usage-grid {
+    grid-template-columns: 1fr;
+  }
+}
