@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Sistem Manajemen Pembayaran Santri - Mas Mail Digital">
+  <title>Manajemen Pembayaran Santri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/auth-integration.css">
+  <link rel="stylesheet" href="assets/css/students-integration.css">
+  <link rel="stylesheet" href="assets/css/staff-integration.css">
+  <link rel="stylesheet" href="assets/css/audit-integration.css">
+  <link rel="stylesheet" href="assets/css/payment-types-integration.css">
+  <link rel="stylesheet" href="assets/css/monthly-bills-integration.css">
+  <link rel="stylesheet" href="assets/css/payment-transactions-integration.css">
+  <link rel="stylesheet" href="assets/css/finance-integration.css">
+  <link rel="stylesheet" href="assets/css/dashboard-integration.css">
+  <link rel="stylesheet" href="assets/css/reports-integration.css">
+  <link rel="stylesheet" href="assets/css/settings-integration.css">
+  <link rel="stylesheet" href="assets/css/appearance-integration.css">
+  <link rel="stylesheet" href="assets/css/capacity-archive-integration.css">
+  <link rel="stylesheet" href="assets/css/student-v1-enhancements.css">
+</head>
+<body class="sps-auth-booting">
+  <div id="app">
+    <section class="login-screen" id="loginScreen">
+      <div class="login-art">
+        <div class="brand brand-light"><span class="brand-mark">M</span><span>MAS MAIL <b>DIGITAL</b></span></div>
+        <div class="login-art-copy">
+          <span class="eyebrow">SISTEM MANAJEMEN PEMBAYARAN</span>
+          <h1>Administrasi pondok lebih tertata, transparan, dan mudah dipantau.</h1>
+          <p>Kelola pembayaran santri, pantau transaksi, dan siapkan laporan dalam satu sistem.</p>
+        </div>
+        <div class="login-art-footer">Satu platform untuk pengelolaan pembayaran pesantren.</div>
+      </div>
+      <div class="login-panel">
+        <div class="login-form-wrap">
+          <div class="brand brand-dark"><span class="brand-mark">M</span><span>MAS MAIL <b>DIGITAL</b></span></div>
+          <span class="eyebrow muted">SELAMAT DATANG</span>
+          <h2>Masuk ke aplikasi</h2>
+          <p class="muted">Gunakan akun yang diberikan oleh administrator pondok.</p>
+          <form id="loginForm">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" placeholder="Masukkan username" required>
+            <label for="password">Password</label>
+            <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan password">◉</button></div>
+            <button class="btn btn-primary btn-block" type="submit">Masuk <span>→</span></button>
+          </form>
+          <div class="demo-note">
+            <b>Mode pratinjau frontend</b>
+            <p>Backend belum terhubung. Gunakan tombol di bawah untuk melihat rancangan setiap role.</p>
+            <div class="demo-actions">
+              <button class="btn btn-soft" data-demo-role="pimpinan">Pratinjau Pimpinan</button>
+              <button class="btn btn-soft" data-demo-role="admin">Pratinjau Admin</button>
+              <button class="btn btn-soft" data-demo-role="petugas">Pratinjau Petugas</button>
+            </div>
+          </div>
+          <p class="login-help">Butuh akun atau bantuan? <a href="mailto:admin@masmaildigital.my.id">Hubungi administrator</a></p>
+          <p class="tiny muted">© 2026 Mas Mail Digital</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-shell hidden" id="appShell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand brand-light"><span class="brand-mark">M</span><span>MAS MAIL <b>DIGITAL</b></span></div>
+          <button class="icon-btn sidebar-close" id="closeSidebar" aria-label="Tutup menu">×</button>
+        </div>
+        <div class="institution-switch">
+          <div class="institution-avatar">PP</div>
+          <div><b id="institutionName">Pondok Pesantren</b><small>Lingkungan lembaga</small></div>
+          <span class="chevron">⌄</span>
+        </div>
+        <div class="nav-caption">MENU UTAMA</div>
+        <nav id="mainNav" class="main-nav"></nav>
+        <div class="sidebar-bottom">
+          <div class="help-card"><span class="help-icon">?</span><div><b>Butuh bantuan?</b><small>Hubungi administrator</small></div></div>
+          <button class="profile-mini" id="profileMenu"><span class="avatar">MI</span><span class="profile-mini-text"><b id="userName">Pengguna</b><small id="userRole">Admin</small></span><span>•••</span></button>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left"><button class="icon-btn mobile-menu" id="openSidebar" aria-label="Buka menu">☰</button><div class="breadcrumb">Aplikasi <span>/</span> <b id="breadcrumbPage">Dashboard</b></div></div>
+          <div class="topbar-actions">
+            <span class="top-date" id="todayLabel"></span>
+            <button class="icon-btn notification-btn" id="notificationBtn" aria-label="Notifikasi">♧<i></i></button>
+            <div class="top-user"><span class="avatar">MI</span><div><b id="topUserName">Pengguna</b><small id="topUserRole">Admin</small></div></div>
+          </div>
+        </header>
+        <main class="content" id="pageContent"></main>
+        <footer class="app-footer"><span>© 2026 Mas Mail Digital</span><span>Versi 1.0.0 · Sistem Pembayaran Santri</span></footer>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><span class="eyebrow muted" id="modalEyebrow">FORMULIR</span><h2 id="modalTitle">Judul</h2></div><button class="icon-btn" id="closeModal" aria-label="Tutup">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+  <div class="mobile-overlay"></div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/sps-core.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/students-integration.js"></script>
+  <script src="assets/js/staff-integration.js"></script>
+  <script src="assets/js/audit-integration.js"></script>
+  <script src="assets/js/payment-types-integration.js"></script>
+  <script src="assets/js/monthly-bills-integration.js"></script>
+  <script src="assets/js/payment-transactions-integration.js"></script>
+  <script src="assets/js/finance-integration.js"></script>
+  <script src="assets/js/dashboard-integration.js"></script>
+  <script src="assets/js/reports-integration.js"></script>
+  <script src="assets/js/settings-integration.js"></script>
+  <script src="assets/js/appearance-integration.js"></script>
+  <script src="assets/js/capacity-archive-integration.js"></script>
+  <script src="assets/js/capacity-monitor-integration.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="assets/js/capacity-zip-backup.js"></script>
+
+  <!-- Library QR Code dan pemindai kamera untuk fitur V1 -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="assets/js/student-v1-enhancements.js"></script>
+</body>
+</html>
