@@ -319,7 +319,7 @@
     }
   }
 
-  document.addEventListener("click", async event => {
+  window.addEventListener("click", async event => {
     const detailButton = event.target.closest("[data-db-detail]");
     if (detailButton) {
       event.preventDefault();
