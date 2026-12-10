@@ -271,3 +271,148 @@
     width: 100%;
   }
 }
+
+/* PEMANTAUAN KAPASITAS SUPABASE */
+
+.cap-usage-monitor {
+  margin-bottom: 24px;
+}
+
+.cap-usage-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cap-usage-title h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.cap-usage-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cap-usage-title button {
+  min-width: 40px;
+}
+
+.cap-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cap-usage-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cap-usage-head,
+.cap-usage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap-usage-head b {
+  font-size: 12px;
+}
+
+.cap-usage-head span {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cap-usage-card.safe .cap-usage-head span {
+  color: #278052;
+}
+
+.cap-usage-card.warning .cap-usage-head span {
+  color: #a66b12;
+}
+
+.cap-usage-card.critical .cap-usage-head span {
+  color: #c03939;
+}
+
+.cap-usage-card strong {
+  display: block;
+  margin: 13px 0 3px;
+  color: var(--navy);
+  font-size: 23px;
+}
+
+.cap-usage-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.cap-usage-track {
+  height: 8px;
+  margin: 15px 0 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf0f3;
+}
+
+.cap-usage-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #27966a;
+}
+
+.cap-usage-card.warning .cap-usage-track span {
+  background: #d99b36;
+}
+
+.cap-usage-card.critical .cap-usage-track span {
+  background: #d64b4b;
+}
+
+.cap-usage-foot {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.cap-usage-note {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f5f7fa;
+}
+
+.cap-usage-note b {
+  font-size: 11px;
+  color: var(--navy);
+}
+
+.cap-usage-note p,
+.cap-usage-error {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.cap-usage-note p {
+  margin: 5px 0 0;
+}
+
+.cap-usage-error {
+  padding: 12px;
+}
+
+@media (max-width: 650px) {
+  .cap-usage-grid {
+    grid-template-columns: 1fr;
+  }
+}
